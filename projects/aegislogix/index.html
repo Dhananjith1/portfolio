@@ -1,0 +1,1833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AegisLogix — Global Supply Chain &amp; Logistics Control Tower</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    crossorigin=""
+  />
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    crossorigin=""
+  ></script>
+  <style>
+    :root {
+      --bg-alabaster: #faf8f4;
+      --bg-stone: #f2efe9;
+      --bg-surface: #ffffff;
+      --ink-primary: #14181f;
+      --ink-secondary: #4b5563;
+      --ink-muted: #6b7280;
+      --line-stone: #e5e0d5;
+      --accent-navy: #0f4c81;
+      --accent-sky: #e6eff7;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background-color: var(--bg-alabaster);
+      color: var(--ink-primary);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    .mono {
+      font-family: "JetBrains Mono", monospace;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      border-radius: 0.7rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      background: transparent;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .nav-item:hover {
+      background-color: var(--bg-stone);
+      color: var(--ink-primary);
+    }
+
+    .nav-item.active {
+      background-color: var(--accent-sky);
+      border-color: rgba(15, 76, 129, 0.22);
+      color: var(--accent-navy);
+      font-weight: 600;
+    }
+
+    .ctrl-btn {
+      padding: 0.36rem 0.65rem;
+      border-radius: 0.5rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      background-color: var(--bg-surface);
+      border: 1px solid var(--line-stone);
+      transition: all 0.15s ease;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .ctrl-btn:hover {
+      border-color: var(--accent-navy);
+      color: var(--accent-navy);
+    }
+
+    .ctrl-btn.active {
+      background-color: var(--accent-navy);
+      border-color: var(--accent-navy);
+      color: #ffffff;
+    }
+
+    .map-stage-frame {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 460px;
+      border-radius: 0.95rem;
+      overflow: hidden;
+      background-color: #091c2e;
+      border: 1px solid var(--line-stone);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+
+    .stage-surface {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .map-floating-bar {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 450;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.4rem 0.55rem;
+      border-radius: 0.8rem;
+      background: rgba(250, 248, 244, 0.95);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--line-stone);
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.16);
+      max-width: calc(100% - 24px);
+      overflow-x: auto;
+    }
+
+    .map-zoom-stack {
+      position: absolute;
+      right: 14px;
+      bottom: 112px;
+      z-index: 450;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .map-zoom-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 0.65rem;
+      background: rgba(250, 248, 244, 0.95);
+      border: 1px solid var(--line-stone);
+      color: var(--ink-primary);
+      font-weight: 700;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14);
+      cursor: pointer;
+    }
+
+    .map-zoom-btn:hover {
+      border-color: var(--accent-navy);
+      color: var(--accent-navy);
+    }
+
+    .map-status-legend {
+      position: absolute;
+      left: 14px;
+      bottom: 14px;
+      z-index: 450;
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      padding: 0.45rem 0.75rem;
+      border-radius: 0.65rem;
+      background: rgba(250, 248, 244, 0.95);
+      border: 1px solid var(--line-stone);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .badge-ok {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .badge-warn {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .badge-crit {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .leaflet-container {
+      background: #081826;
+      font-family: "Inter", sans-serif;
+    }
+
+    .leaflet-tooltip.alx-label {
+      background: rgba(255, 255, 255, 0.94);
+      color: #14181f;
+      border: 1px solid rgba(15, 23, 42, 0.16);
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 10.5px;
+      font-weight: 600;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.14);
+    }
+
+    .leaflet-tooltip.alx-label-selected {
+      background: rgba(15, 76, 129, 0.96);
+      color: #ffffff;
+      border-color: #93c5fd;
+    }
+  </style>
+</head>
+<body class="h-screen overflow-hidden flex flex-col md:flex-row bg-[#faf8f4] text-[#14181f]">
+  <!-- Left Editorial Sidebar -->
+  <aside class="w-full md:w-64 shrink-0 bg-[#ffffff] border-b md:border-b-0 md:border-r border-[#e5e0d5] flex flex-col justify-between p-3 md:p-4">
+    <div>
+      <div class="flex items-center gap-2.5 px-2 pb-4 border-b border-[#e5e0d5]">
+        <div class="w-9 h-9 rounded-xl bg-[#0f4c81] text-white flex items-center justify-center font-extrabold text-sm shadow-sm">
+          AL
+        </div>
+        <div>
+          <div class="font-bold text-sm leading-tight text-[#14181f]">AegisLogix</div>
+          <div class="text-[11px] text-[#6b7280]">Control Tower · Daylight</div>
+        </div>
+      </div>
+
+      <nav class="mt-3 flex md:flex-col gap-1 overflow-x-auto pb-1 md:pb-0" aria-label="Control Tower Sections">
+        <button type="button" data-tab="map" onclick="switchTab('map')" class="nav-item active">
+          <span>🗺️</span><span>Live Map &amp; Fleet</span>
+        </button>
+        <button type="button" data-tab="fleet" onclick="switchTab('fleet')" class="nav-item">
+          <span>🚢</span><span>Fleet &amp; Cargo</span>
+        </button>
+        <button type="button" data-tab="ai" onclick="switchTab('ai')" class="nav-item">
+          <span>⚡</span><span>AI 24h &amp; Rerouting</span>
+        </button>
+        <button type="button" data-tab="alerts" onclick="switchTab('alerts')" class="nav-item">
+          <span>🔔</span><span>Alerts &amp; Webhooks</span>
+        </button>
+        <button type="button" data-tab="kafka" onclick="switchTab('kafka')" class="nav-item">
+          <span>🔄</span><span>Kafka &amp; Edge Sync</span>
+        </button>
+        <button type="button" data-tab="raid" onclick="switchTab('raid')" class="nav-item">
+          <span>📋</span><span>Sprint &amp; RAID Log</span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="hidden md:block p-3 rounded-xl bg-[#f2efe9] border border-[#e5e0d5] text-xs">
+      <div class="flex items-center justify-between font-semibold text-[#14181f]">
+        <span>Active Role</span>
+        <span id="sidebarRoleBadge" class="text-[#0f4c81]">Dispatcher</span>
+      </div>
+      <div class="mt-1.5 text-[#4b5563] flex items-center justify-between">
+        <span>Sea · Air · Road</span>
+        <span class="mono font-semibold text-[#14181f]">63 Sprint Pts</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Workspace Column -->
+  <div class="flex-1 flex flex-col min-w-0 min-h-0">
+    <!-- Top Header -->
+    <header class="h-14 shrink-0 bg-[#ffffff] border-b border-[#e5e0d5] px-4 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <h1 id="topPageTitle" class="font-bold text-base sm:text-lg truncate">Live Map &amp; Fleet</h1>
+        <span id="topKpiSummary" class="hidden xl:inline-block text-xs text-[#6b7280] truncate"></span>
+      </div>
+
+      <div class="flex items-center gap-2.5 shrink-0">
+        <button
+          type="button"
+          onclick="toggle3DGlobeMode()"
+          class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-[#e5e0d5] bg-[#f2efe9] hover:border-[#0f4c81] hover:text-[#0f4c81] transition cursor-pointer"
+        >
+          🌐 <span id="headerGlobeBtnText">3D Globe</span>
+        </button>
+
+        <div class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span id="liveTickLabel">Simulation · sample data</span>
+        </div>
+
+        <label class="text-xs text-[#6b7280] hidden sm:inline" for="roleSelect">Role</label>
+        <select
+          id="roleSelect"
+          onchange="setRole(this.value)"
+          class="text-xs font-semibold bg-[#ffffff] border border-[#e5e0d5] rounded-lg px-2.5 py-1.5 text-[#14181f] cursor-pointer"
+        >
+          <option value="Dispatcher">Dispatcher</option>
+          <option value="Fleet Manager">Fleet Manager</option>
+          <option value="Risk Analyst">Risk Analyst</option>
+          <option value="Executive">Executive</option>
+        </select>
+      </div>
+    </header>
+
+    <!-- Active View Container -->
+    <main id="appContent" class="flex-1 min-h-0 overflow-hidden p-3 sm:p-4"></main>
+  </div>
+
+  <!-- Toast Banner -->
+  <div
+    id="toastBanner"
+    class="fixed top-16 right-4 z-50 hidden max-w-sm px-4 py-2.5 rounded-xl bg-[#14181f] text-white text-xs font-medium shadow-lg border border-white/15"
+  ></div>
+
+  <script>
+    /**
+     * =========================================================================
+     * AEGISLOGIX CONTROL TOWER — DOMAIN DATA, SHORTEST CORRIDORS & STATE
+     * =========================================================================
+     */
+
+    const HUBS = [
+      { id: "badulla", name: "Badulla Hub", lat: 6.9934, lng: 81.0550 },
+      { id: "kandy", name: "Kandy Hub", lat: 7.2906, lng: 80.6337 },
+      { id: "cmb", name: "Colombo Port & BIA", lat: 6.9271, lng: 79.8612 },
+      { id: "sin", name: "Singapore Strait / PSA", lat: 1.2644, lng: 103.8220 },
+      { id: "dxb", name: "Dubai Jebel Ali (DXB)", lat: 25.2532, lng: 55.3657 },
+      { id: "nrt", name: "Tokyo Narita (NRT)", lat: 35.7720, lng: 140.3929 },
+      { id: "lax", name: "Los Angeles Hub (LAX)", lat: 33.9416, lng: -118.4085 },
+      { id: "fra", name: "Frankfurt Cargo (FRA)", lat: 50.0379, lng: 8.5622 },
+      { id: "rtm", name: "Rotterdam Port (RTM)", lat: 51.9500, lng: 4.1400 },
+      { id: "suez", name: "Suez Canal", lat: 30.4500, lng: 32.3500 },
+      { id: "gib", name: "Strait of Gibraltar", lat: 35.9600, lng: -5.5000 }
+    ];
+
+    /**
+     * Shortest-path global corridors using continuous unwrapped longitudes across
+     * the 180° antimeridian so transpacific corridors proceed directly east
+     * toward Los Angeles, USA (lng ~ 241.6° = -118.4°W) without wrapping
+     * backward across the globe or detouring unnecessarily.
+     */
+    const CORRIDORS = {
+      "SEA-SIN-RTM": {
+        id: "SEA-SIN-RTM",
+        name: "Singapore → Indian Ocean → Suez → Gibraltar → Rotterdam",
+        mode: "Ship",
+        waypoints: [
+          [1.2644, 103.8220],
+          [6.8000, 79.6000],
+          [12.5000, 44.0000],
+          [30.4500, 32.3500],
+          [35.9600, -5.5000],
+          [51.9500, 4.1400]
+        ]
+      },
+      "SEA-NRT-LAX": {
+        id: "SEA-NRT-LAX",
+        name: "Direct Eastward North Pacific Maritime Corridor (SEA-912)",
+        mode: "Ship",
+        waypoints: [
+          [35.4437, 139.6380],
+          [38.5000, 162.0000],
+          [39.5000, 186.0000],
+          [37.0000, 214.0000],
+          [33.7400, 241.7300]
+        ]
+      },
+      "AIR-NRT-LAX": {
+        id: "AIR-NRT-LAX",
+        name: "Direct Eastward Transpacific Great-Circle Airway (AIR-202)",
+        mode: "Aircraft",
+        waypoints: [
+          [35.7720, 140.3929],
+          [42.0000, 165.0000],
+          [43.5000, 190.0000],
+          [39.0000, 216.0000],
+          [33.9416, 241.5915]
+        ]
+      },
+      "AIR-DXB-LAX": {
+        id: "AIR-DXB-LAX",
+        name: "Shortest Direct Airway to USA: Dubai → Arabian Sea → North Pacific → LAX (AIR-203)",
+        mode: "Aircraft",
+        waypoints: [
+          [25.2532, 55.3657],
+          [21.5000, 74.0000],
+          [24.5000, 104.0000],
+          [36.0000, 138.0000],
+          [42.5000, 174.0000],
+          [39.0000, 208.0000],
+          [33.9416, 241.5915]
+        ]
+      },
+      "AIR-CMB-FRA": {
+        id: "AIR-CMB-FRA",
+        name: "Colombo → Gulf/Levant → Frankfurt Direct Airway",
+        mode: "Aircraft",
+        waypoints: [
+          [7.1808, 79.8841],
+          [18.0000, 62.0000],
+          [33.0000, 40.0000],
+          [45.0000, 20.0000],
+          [50.0379, 8.5622]
+        ]
+      },
+      "RD-BDL-CMB": {
+        id: "RD-BDL-CMB",
+        name: "Badulla → Kandy → Colombo Express Road Corridor",
+        mode: "Lorry",
+        waypoints: [
+          [6.9934, 81.0550],
+          [7.1500, 80.8800],
+          [7.2906, 80.6337],
+          [7.0800, 80.2200],
+          [6.9271, 79.8612]
+        ]
+      }
+    };
+
+    const INITIAL_FLEET = [
+      {
+        id: "MV-804",
+        name: "MV Horizon Star",
+        transportType: "Ship",
+        operator: "Aegis Maritime",
+        corridorId: "SEA-SIN-RTM",
+        progress: 0.44,
+        speedKnots: 19.4,
+        status: "Critical",
+        eta: "Dec 06 · 14:30 UTC",
+        cargo: "4,200 TEU Electronics & Auto Assemblies",
+        forecast: "+4h 15m (91% conf.)",
+        advisory: "Monitor Suez convoy spacing; pre-stage berth slot at Rotterdam."
+      },
+      {
+        id: "AIR-202",
+        name: "ALX-747F PacificWing",
+        transportType: "Aircraft",
+        operator: "Aegis Express Air",
+        corridorId: "AIR-NRT-LAX",
+        progress: 0.48,
+        speedKnots: 488,
+        status: "Delayed",
+        eta: "Dec 02 · 21:10 UTC",
+        cargo: "68t Semiconductor Wafers & Biologics",
+        forecast: "+1h 20m (84% conf.)",
+        advisory: "Direct eastward North Pacific track active; maintain optimal jetstream altitude."
+      },
+      {
+        id: "ALX-330F",
+        name: "ALX-330F GulfEast",
+        code: "AIR-203",
+        transportType: "Aircraft",
+        operator: "Aegis Express Air",
+        corridorId: "AIR-DXB-LAX",
+        progress: 0.36,
+        speedKnots: 476,
+        status: "On time",
+        eta: "Dec 02 · 23:45 UTC",
+        cargo: "54t Precision Avionics & Surgical Systems",
+        forecast: "+0h 12m (79% conf.)",
+        advisory: "Shortest direct DXB → North Pacific → LAX airway locked; zero East Asia detour."
+      },
+      {
+        id: "ALX-350F",
+        name: "ALX-A350F SilkAir",
+        transportType: "Aircraft",
+        operator: "Aegis Express Air",
+        corridorId: "AIR-CMB-FRA",
+        progress: 0.38,
+        speedKnots: 482,
+        status: "On time",
+        eta: "Dec 02 · 19:20 UTC",
+        cargo: "42t High-Value Textiles & Optical Sensors",
+        forecast: "+0h 08m (82% conf.)",
+        advisory: "Direct airway to Frankfurt on schedule."
+      },
+      {
+        id: "SEA-912",
+        name: "MV Pacific Monarch",
+        transportType: "Ship",
+        operator: "Aegis Maritime",
+        corridorId: "SEA-NRT-LAX",
+        progress: 0.52,
+        speedKnots: 21.2,
+        status: "On time",
+        eta: "Dec 11 · 08:00 UTC",
+        cargo: "5,600 TEU EV Powertrain Components",
+        forecast: "+0h 18m (76% conf.)",
+        advisory: "Direct eastward Pacific sailing lane clear to Los Angeles."
+      },
+      {
+        id: "TRK-301",
+        name: "TRK-301 Highland Express",
+        transportType: "Lorry",
+        operator: "Lanka Inland Fleet",
+        corridorId: "RD-BDL-CMB",
+        progress: 0.28,
+        speedKnots: 34,
+        status: "On time",
+        eta: "Today · 16:40 IST",
+        cargo: "14t Ceylon Specialty Tea & Export Goods",
+        forecast: "+0h 10m (85% conf.)",
+        advisory: "Smooth progression along Badulla → Kandy → Colombo highway."
+      }
+    ];
+
+    function cloneInitialFleet() {
+      return INITIAL_FLEET.map((item) => ({ ...item }));
+    }
+
+    const state = {
+      activeTab: "map",
+      role: "Dispatcher",
+      modeFilter: "All",
+      simSpeed: 1,
+      routesOnly: true,
+      showLabels: true,
+      selectedUnitId: "ALX-330F",
+      units: cloneInitialFleet(),
+      lastTickMs: Date.now(),
+      auditTrail: [
+        { ts: "13:50:01", text: "ALX-330F (AIR-203) locked on direct shortest path AIR-DXB-LAX to USA" },
+        { ts: "13:50:12", text: "Esri World Imagery satellite tiles active by default with 2D & 3D Globe modes" }
+      ],
+      webhooks: [
+        { id: "WH-01", name: "Control Tower Ops Webhook", endpoint: "https://hooks.aegislogix.io/v1/tower/events", deliveries: 214, active: true },
+        { id: "WH-02", name: "Customs & Port ETA Stream", endpoint: "https://hooks.aegislogix.io/v1/ports/eta", deliveries: 129, active: true }
+      ],
+      kafkaStreams: [
+        { topic: "aegis.ais.vessels.v1", partitions: 12, lag: 2, throughput: "1,480 msg/s", status: "Healthy" },
+        { topic: "aegis.adsb.flights.v1", partitions: 8, lag: 1, throughput: "720 msg/s", status: "Healthy" },
+        { topic: "aegis.road.lorries.v1", partitions: 6, lag: 0, throughput: "430 msg/s", status: "Healthy" }
+      ],
+      raidBacklog: [
+        { key: "LOG-01", summary: "Shortest-path corridors & 180° date-line continuity without wrap lines", pts: 13, owner: "Geo Systems", state: "Done" },
+        { key: "LOG-02", summary: "Esri World Imagery satellite default + 2D canvas fallback + 3D Globe", pts: 21, owner: "Map Stage", state: "Done" },
+        { key: "LOG-03", summary: "AI 24h delay forecasting & automated reroute advisories", pts: 16, owner: "Risk Engine", state: "In Progress" },
+        { key: "LOG-04", summary: "Kafka consumer lag alerting & webhook retry guarantees", pts: 13, owner: "Platform", state: "Planned" }
+      ]
+    };
+
+    /**
+     * Load real-world Esri World Imagery satellite tiles via Leaflet immediately
+     * by default (`usingFallback: false`), falling back smoothly to the 2D
+     * world canvas if Leaflet or tile requests fail.
+     */
+    const stage = {
+      leafletMap: null,
+      tileLayer: null,
+      overlayGroup: null,
+      usingFallback: typeof L === "undefined",
+      is3DGlobe: false,
+      zoom2D: 1.0,
+      centerLat2D: 24,
+      centerLng2D: 135,
+      globeYaw: -2.25,
+      globePitch: 0.35,
+      globeZoom: 1.0,
+      pointerDown: false,
+      pointerMode: null,
+      lastX: 0,
+      lastY: 0,
+      timers: [],
+      resizeObserver: null
+    };
+
+    function $(sel) {
+      return document.querySelector(sel);
+    }
+
+    function showToast(msg) {
+      const box = $("#toastBanner");
+      if (!box) return;
+      box.textContent = msg;
+      box.classList.remove("hidden");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => {
+        box.classList.add("hidden");
+      }, 2600);
+    }
+
+    function logAudit(text) {
+      const ts = new Date().toTimeString().slice(0, 8);
+      state.auditTrail.unshift({ ts, text });
+      if (state.auditTrail.length > 35) state.auditTrail.pop();
+    }
+
+    function wrapLng180(lng) {
+      let w = (((lng + 180) % 360) + 360) % 360 - 180;
+      if (w === -180 && lng > 0) w = 180;
+      return w;
+    }
+
+    function clampLat(lat) {
+      return Math.max(-72, Math.min(78, lat));
+    }
+
+    function interpolateWaypointPath(waypoints, progress) {
+      const t = Math.max(0, Math.min(1, progress));
+      if (!waypoints || waypoints.length === 0) return { lat: 0, lng: 0 };
+      if (waypoints.length === 1) return { lat: waypoints[0][0], lng: waypoints[0][1] };
+      const totalSegs = waypoints.length - 1;
+      const scaled = t * totalSegs;
+      const idx = Math.min(totalSegs - 1, Math.floor(scaled));
+      const frac = scaled - idx;
+      const [lat1, lng1] = waypoints[idx];
+      const [lat2, lng2] = waypoints[idx + 1];
+      return {
+        lat: lat1 + (lat2 - lat1) * frac,
+        lng: lng1 + (lng2 - lng1) * frac
+      };
+    }
+
+    function getUnitCoords(unit) {
+      const corr = CORRIDORS[unit.corridorId];
+      if (!corr) return { lat: 0, lng: 0 };
+      return interpolateWaypointPath(corr.waypoints, unit.progress);
+    }
+
+    function getFilteredUnits() {
+      if (state.modeFilter === "All") return state.units;
+      return state.units.filter((u) => u.transportType === state.modeFilter);
+    }
+
+    function getFilteredCorridors() {
+      const activeIds = new Set(getFilteredUnits().map((u) => u.corridorId));
+      return Object.values(CORRIDORS).filter((c) => activeIds.has(c.id));
+    }
+
+    function modeSymbol(mode) {
+      if (mode === "Ship") return "🚢";
+      if (mode === "Aircraft") return "✈️";
+      return "🚚";
+    }
+
+    function statusBadgeClass(status) {
+      if (status === "On time") return "badge-ok";
+      if (status === "Delayed") return "badge-warn";
+      return "badge-crit";
+    }
+
+    function statusHex(status) {
+      if (status === "On time") return "#16a34a";
+      if (status === "Delayed") return "#d97706";
+      return "#dc2626";
+    }
+
+    function nearestHub(lat, lng) {
+      const wLng = wrapLng180(lng);
+      let best = HUBS[0];
+      let bestDist = Infinity;
+      for (const h of HUBS) {
+        const d = Math.hypot(h.lat - lat, wrapLng180(h.lng - wLng));
+        if (d < bestDist) {
+          bestDist = d;
+          best = h;
+        }
+      }
+      return best;
+    }
+
+    /**
+     * =========================================================================
+     * ACTIONS, FILTERS & TAB LIFECYCLE
+     * =========================================================================
+     */
+
+    function setRole(role) {
+      state.role = role;
+      const badge = $("#sidebarRoleBadge");
+      if (badge) badge.textContent = role;
+      logAudit(`Switched active role to ${role}`);
+      showToast(`Role set to ${role}`);
+    }
+
+    function setModeFilter(mode) {
+      state.modeFilter = mode;
+      renderMapTab();
+      mountMapStage();
+    }
+
+    function setSimSpeed(speed) {
+      state.simSpeed = speed;
+      renderMapTab();
+      mountMapStage();
+      showToast(`Simulation speed: ${speed}x`);
+    }
+
+    function toggleRoutesOnly() {
+      state.routesOnly = !state.routesOnly;
+      renderMapTab();
+      mountMapStage();
+      showToast(state.routesOnly ? "Showing active shortest corridors only" : "Showing all global hubs");
+    }
+
+    function toggleLabels() {
+      state.showLabels = !state.showLabels;
+      renderMapTab();
+      mountMapStage();
+    }
+
+    function buildSelectedUnitCardHtml(activeUnit) {
+      const coords = activeUnit ? getUnitCoords(activeUnit) : { lat: 0, lng: 0 };
+      const near = activeUnit ? nearestHub(coords.lat, coords.lng) : HUBS[0];
+      const corr = activeUnit ? CORRIDORS[activeUnit.corridorId] : null;
+      const prefixCode = activeUnit.code ? `${activeUnit.code} · ` : "";
+
+      return `
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-[#6b7280]">Selected Unit</span>
+          <span class="badge ${statusBadgeClass(activeUnit.status)}">${activeUnit.status}</span>
+        </div>
+
+        <div class="p-3 rounded-xl bg-[#faf8f4] border border-[#e5e0d5]">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="font-bold text-base text-[#14181f]">${modeSymbol(activeUnit.transportType)} ${activeUnit.name}</div>
+              <div class="text-xs text-[#6b7280] mono">${prefixCode}${activeUnit.id} · ${activeUnit.operator}</div>
+            </div>
+            <div class="text-right text-xs">
+              <div class="font-semibold text-[#14181f]">${activeUnit.speedKnots} kt</div>
+              <div class="text-[#6b7280]">${activeUnit.eta}</div>
+            </div>
+          </div>
+
+          <div class="mt-2.5 text-xs text-[#4b5563] space-y-1">
+            <div><strong class="text-[#14181f]">Corridor:</strong> ${corr ? corr.name : activeUnit.corridorId}</div>
+            <div><strong class="text-[#14181f]">Position:</strong> ${coords.lat.toFixed(2)}°, ${wrapLng180(coords.lng).toFixed(2)}° · Near <span class="text-[#0f4c81] font-semibold">${near.name}</span></div>
+            <div><strong class="text-[#14181f]">Cargo:</strong> ${activeUnit.cargo}</div>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-amber-50/90 border border-amber-200 text-xs">
+          <div class="font-bold text-amber-950">AI 24h Forecast: ${activeUnit.forecast}</div>
+          <p class="mt-1 text-amber-900 leading-relaxed">${activeUnit.advisory}</p>
+        </div>
+      `;
+    }
+
+    function buildFleetListHtml(visibleUnits, activeUnit) {
+      return `
+        <div class="text-xs font-bold uppercase tracking-wider text-[#6b7280] mb-2">Active Fleet (${visibleUnits.length})</div>
+        <div class="space-y-1.5">
+          ${visibleUnits.map((u) => {
+            const selected = u.id === activeUnit.id;
+            return `
+              <button
+                type="button"
+                onclick="selectUnit('${u.id}')"
+                class="w-full p-2.5 rounded-xl border text-left transition flex items-center justify-between gap-2 cursor-pointer ${
+                  selected
+                    ? "bg-[#e6eff7] border-[#0f4c81]"
+                    : "bg-[#ffffff] border-[#e5e0d5] hover:bg-[#faf8f4]"
+                }"
+              >
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-[#14181f] truncate">${modeSymbol(u.transportType)} ${u.id} · ${u.name}</div>
+                  <div class="text-[11px] text-[#6b7280] truncate">${u.corridorId} · ${Math.round(u.progress * 100)}%</div>
+                </div>
+                <span class="badge ${statusBadgeClass(u.status)} shrink-0">${u.status}</span>
+              </button>
+            `;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    /**
+     * Non-destructive unit selection: updates inspector card, list highlight,
+     * and refreshes overlays/markers or pans smoothly without destroying or
+     * freezing the active map or 3D globe.
+     */
+    function selectUnit(unitId) {
+      const unit = state.units.find((u) => u.id === unitId);
+      if (!unit) return;
+      state.selectedUnitId = unitId;
+
+      const inspectorEl = $("#selectedUnitInspector");
+      const fleetListEl = $("#activeFleetList");
+      const visibleUnits = getFilteredUnits();
+
+      if (inspectorEl && fleetListEl) {
+        inspectorEl.innerHTML = buildSelectedUnitCardHtml(unit);
+        fleetListEl.innerHTML = buildFleetListHtml(visibleUnits, unit);
+      } else {
+        renderMapTab();
+      }
+
+      const coords = getUnitCoords(unit);
+      if (!stage.usingFallback && !stage.is3DGlobe && stage.leafletMap) {
+        try {
+          stage.leafletMap.panTo([coords.lat, wrapLng180(coords.lng)], { animate: true });
+        } catch (_) {}
+      }
+
+      renderStageNow();
+    }
+
+    function clearStageTimers() {
+      for (const id of stage.timers) clearTimeout(id);
+      stage.timers = [];
+      if (stage.resizeObserver) {
+        try {
+          stage.resizeObserver.disconnect();
+        } catch (_) {}
+        stage.resizeObserver = null;
+      }
+    }
+
+    function teardownLeaflet() {
+      if (stage.leafletMap) {
+        try {
+          stage.leafletMap.off();
+          stage.leafletMap.remove();
+        } catch (_) {}
+      }
+      stage.leafletMap = null;
+      stage.tileLayer = null;
+      stage.overlayGroup = null;
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      document.querySelectorAll(".nav-item").forEach((el) => {
+        el.classList.toggle("active", el.dataset.tab === tab);
+      });
+
+      const titles = {
+        map: "Live Map & Fleet",
+        fleet: "Fleet & Cargo",
+        ai: "AI 24h & Rerouting",
+        alerts: "Alerts & Webhooks",
+        kafka: "Kafka & Edge Sync",
+        raid: "Sprint & RAID Log"
+      };
+      const heading = $("#topPageTitle");
+      if (heading) heading.textContent = titles[tab] || "AegisLogix Control Tower";
+
+      if (tab !== "map") {
+        clearStageTimers();
+        teardownLeaflet();
+      }
+
+      renderCurrentView();
+    }
+
+    function refreshHeaderStats() {
+      const el = $("#topKpiSummary");
+      if (!el) return;
+      const needsAttention = state.units.filter((u) => u.status !== "On time").length;
+      const onSchedule = state.units.length - needsAttention;
+      el.textContent = `${needsAttention} need attention · ${onSchedule} on schedule across Sea, Air & Road`;
+    }
+
+    function renderCurrentView() {
+      refreshHeaderStats();
+      switch (state.activeTab) {
+        case "map":
+          renderMapTab();
+          mountMapStage();
+          break;
+        case "fleet":
+          renderFleetTab();
+          break;
+        case "ai":
+          renderAiTab();
+          break;
+        case "alerts":
+          renderAlertsTab();
+          break;
+        case "kafka":
+          renderKafkaTab();
+          break;
+        case "raid":
+          renderRaidTab();
+          break;
+        default:
+          renderMapTab();
+          mountMapStage();
+      }
+    }
+
+    /**
+     * =========================================================================
+     * LIVE MAP & FLEET VIEW
+     * =========================================================================
+     */
+
+    function renderMapTab() {
+      const container = $("#appContent");
+      if (!container) return;
+
+      const visibleUnits = getFilteredUnits();
+      const activeUnit =
+        visibleUnits.find((u) => u.id === state.selectedUnitId) ||
+        state.units.find((u) => u.id === state.selectedUnitId) ||
+        visibleUnits[0] ||
+        state.units[0];
+
+      if (activeUnit) state.selectedUnitId = activeUnit.id;
+
+      container.innerHTML = `
+        <div class="h-full min-h-0 flex flex-col lg:flex-row gap-3.5 overflow-y-auto lg:overflow-hidden">
+          <!-- Left Fleet Inspector & List -->
+          <section class="w-full lg:w-[360px] shrink-0 bg-[#ffffff] border border-[#e5e0d5] rounded-2xl p-3.5 flex flex-col gap-3 lg:overflow-y-auto">
+            <div id="selectedUnitInspector" class="flex flex-col gap-3">
+              ${buildSelectedUnitCardHtml(activeUnit)}
+            </div>
+            <div id="activeFleetList">
+              ${buildFleetListHtml(visibleUnits, activeUnit)}
+            </div>
+          </section>
+
+          <!-- Right Map & 3D Globe Stage -->
+          <section class="flex-1 min-w-0 min-h-[440px] flex flex-col">
+            <div id="mapStageFrame" class="map-stage-frame flex-1">
+              <div id="leafletContainer" class="stage-surface"></div>
+              <canvas id="fallback2DCanvas" class="stage-surface"></canvas>
+              <canvas id="globe3DCanvas" class="stage-surface" style="display:none;"></canvas>
+
+              <div class="map-floating-bar" role="toolbar" aria-label="Map View Controls">
+                <button type="button" onclick="setModeFilter('All')" class="ctrl-btn ${state.modeFilter === "All" ? "active" : ""}">All</button>
+                <button type="button" onclick="setModeFilter('Ship')" class="ctrl-btn ${state.modeFilter === "Ship" ? "active" : ""}">🚢 Ships</button>
+                <button type="button" onclick="setModeFilter('Aircraft')" class="ctrl-btn ${state.modeFilter === "Aircraft" ? "active" : ""}">✈️ Air</button>
+                <button type="button" onclick="setModeFilter('Lorry')" class="ctrl-btn ${state.modeFilter === "Lorry" ? "active" : ""}">🚚 Lorries</button>
+                <span class="text-[#cbd5e1] px-0.5">|</span>
+                <button type="button" onclick="setSimSpeed(1)" class="ctrl-btn ${state.simSpeed === 1 ? "active" : ""}">1x</button>
+                <button type="button" onclick="setSimSpeed(60)" class="ctrl-btn ${state.simSpeed === 60 ? "active" : ""}">60x</button>
+                <button type="button" onclick="setSimSpeed(600)" class="ctrl-btn ${state.simSpeed === 600 ? "active" : ""}">600x</button>
+                <button type="button" onclick="toggleRoutesOnly()" class="ctrl-btn ${state.routesOnly ? "active" : ""}">Routes Only</button>
+                <button type="button" onclick="toggleLabels()" class="ctrl-btn ${state.showLabels ? "active" : ""}">Labels</button>
+                <button type="button" onclick="toggleSatelliteMode()" class="ctrl-btn ${!stage.usingFallback && !stage.is3DGlobe ? "active" : ""}">Sat Tiles</button>
+                <button type="button" onclick="toggle3DGlobeMode()" class="ctrl-btn ${stage.is3DGlobe ? "active" : ""}">
+                  ${stage.is3DGlobe ? "2D Map" : "3D Globe"}
+                </button>
+              </div>
+
+              <div class="map-zoom-stack">
+                <button type="button" onclick="adjustZoom(1.25)" class="map-zoom-btn" title="Zoom In">+</button>
+                <button type="button" onclick="adjustZoom(0.8)" class="map-zoom-btn" title="Zoom Out">−</button>
+                <button type="button" onclick="resetStage()" class="map-zoom-btn text-[11px]" title="Reset View">Reset</button>
+              </div>
+
+              <div class="map-status-legend">
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>On time</span>
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Delayed</span>
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-red-600"></span>Critical</span>
+              </div>
+            </div>
+          </section>
+        </div>
+      `;
+
+      attachCanvasGestures();
+    }
+
+    /**
+     * =========================================================================
+     * LEAFLET SATELLITE TILES + 2D CANVAS FALLBACK + 3D GLOBE ENGINE
+     * =========================================================================
+     */
+
+    function syncSurfaceVisibility() {
+      const lDiv = $("#leafletContainer");
+      const c2D = $("#fallback2DCanvas");
+      const c3D = $("#globe3DCanvas");
+      if (!lDiv || !c2D || !c3D) return;
+
+      if (stage.is3DGlobe) {
+        lDiv.style.display = "none";
+        c2D.style.display = "none";
+        c3D.style.display = "block";
+      } else if (!stage.usingFallback && typeof L !== "undefined") {
+        lDiv.style.display = "block";
+        c2D.style.display = "none";
+        c3D.style.display = "none";
+      } else {
+        lDiv.style.display = "none";
+        c2D.style.display = "block";
+        c3D.style.display = "none";
+      }
+    }
+
+    function fitCanvasBuffers() {
+      const frame = $("#mapStageFrame");
+      if (!frame) return { w: 800, h: 480, dpr: 1 };
+      const rect = frame.getBoundingClientRect();
+      const w = Math.max(320, Math.floor(rect.width));
+      const h = Math.max(320, Math.floor(rect.height));
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      for (const id of ["fallback2DCanvas", "globe3DCanvas"]) {
+        const cvs = $(`#${id}`);
+        if (!cvs) continue;
+        const targetW = Math.floor(w * dpr);
+        const targetH = Math.floor(h * dpr);
+        if (cvs.width !== targetW || cvs.height !== targetH) {
+          cvs.width = targetW;
+          cvs.height = targetH;
+        }
+      }
+      return { w, h, dpr };
+    }
+
+    function ensureLeafletInitialized() {
+      const container = $("#leafletContainer");
+      if (typeof L === "undefined" || !container) {
+        stage.usingFallback = true;
+        return;
+      }
+
+      if (stage.leafletMap && stage.leafletMap.getContainer() !== container) {
+        teardownLeaflet();
+      }
+
+      if (!stage.leafletMap) {
+        try {
+          stage.leafletMap = L.map(container, {
+            center: [24, 145],
+            zoom: 2,
+            minZoom: 2,
+            maxZoom: 12,
+            worldCopyJump: true,
+            zoomControl: false,
+            attributionControl: true
+          });
+
+          stage.tileLayer = L.tileLayer(
+            "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+            {
+              maxZoom: 18,
+              noWrap: false,
+              attribution: "Tiles &copy; Esri"
+            }
+          );
+
+          let failedTiles = 0;
+          let loadedTiles = 0;
+
+          stage.tileLayer.on("tileload", () => {
+            loadedTiles += 1;
+          });
+
+          const fallbackTimer = setTimeout(() => {
+            if (!stage.usingFallback && !stage.is3DGlobe && loadedTiles === 0 && failedTiles > 0) {
+              stage.usingFallback = true;
+              syncSurfaceVisibility();
+              renderStageNow();
+            }
+          }, 5000);
+          stage.timers.push(fallbackTimer);
+
+          stage.tileLayer.on("tileerror", () => {
+            failedTiles += 1;
+            if (loadedTiles === 0 && failedTiles >= 4 && !stage.usingFallback) {
+              stage.usingFallback = true;
+              syncSurfaceVisibility();
+              renderStageNow();
+            }
+          });
+
+          stage.tileLayer.addTo(stage.leafletMap);
+          stage.overlayGroup = L.layerGroup().addTo(stage.leafletMap);
+          stage.leafletMap.on("moveend zoomend", renderStageNow);
+        } catch (_) {
+          stage.usingFallback = true;
+        }
+      }
+    }
+
+    function mountMapStage() {
+      clearStageTimers();
+      if (!stage.is3DGlobe && !stage.usingFallback) {
+        ensureLeafletInitialized();
+      }
+      syncSurfaceVisibility();
+
+      const frame = $("#mapStageFrame");
+      if (frame && typeof ResizeObserver !== "undefined") {
+        stage.resizeObserver = new ResizeObserver(() => {
+          renderStageNow();
+        });
+        stage.resizeObserver.observe(frame);
+      }
+
+      scheduleStageSync();
+    }
+
+    function scheduleStageSync() {
+      renderStageNow();
+      requestAnimationFrame(() => renderStageNow());
+      for (const ms of [80, 220]) {
+        stage.timers.push(setTimeout(() => renderStageNow(), ms));
+      }
+    }
+
+    function renderStageNow() {
+      if (state.activeTab !== "map") return;
+      syncSurfaceVisibility();
+      fitCanvasBuffers();
+
+      if (stage.is3DGlobe) {
+        draw3DGlobe();
+        return;
+      }
+
+      if (!stage.usingFallback && stage.leafletMap) {
+        try {
+          stage.leafletMap.invalidateSize({ animate: false });
+          drawLeafletCorridorsAndUnits();
+          return;
+        } catch (_) {
+          stage.usingFallback = true;
+          syncSurfaceVisibility();
+        }
+      }
+
+      drawFallback2D();
+    }
+
+    function toggle3DGlobeMode() {
+      stage.is3DGlobe = !stage.is3DGlobe;
+      const lbl = $("#headerGlobeBtnText");
+      if (lbl) lbl.textContent = stage.is3DGlobe ? "2D Map" : "3D Globe";
+      renderMapTab();
+      mountMapStage();
+      logAudit(stage.is3DGlobe ? "Activated 3D Globe view" : "Returned to satellite/2D map");
+      showToast(stage.is3DGlobe ? "3D Globe active — drag to spin" : "Satellite map active");
+    }
+
+    function toggleSatelliteMode() {
+      stage.is3DGlobe = false;
+      stage.usingFallback = !stage.usingFallback;
+      const lbl = $("#headerGlobeBtnText");
+      if (lbl) lbl.textContent = "3D Globe";
+      if (!stage.usingFallback) {
+        teardownLeaflet();
+      }
+      renderMapTab();
+      mountMapStage();
+      showToast(!stage.usingFallback ? "Esri World Imagery satellite active" : "2D world canvas fallback active");
+    }
+
+    function adjustZoom(factor) {
+      if (stage.is3DGlobe) {
+        stage.globeZoom = Math.max(0.65, Math.min(2.4, stage.globeZoom * factor));
+        renderStageNow();
+        return;
+      }
+      if (!stage.usingFallback && stage.leafletMap) {
+        stage.leafletMap.setZoom(stage.leafletMap.getZoom() + (factor > 1 ? 1 : -1));
+        return;
+      }
+      stage.zoom2D = Math.max(1.0, Math.min(5.0, stage.zoom2D * factor));
+      if (stage.zoom2D === 1.0) stage.centerLng2D = 135;
+      renderStageNow();
+    }
+
+    function resetStage() {
+      stage.zoom2D = 1.0;
+      stage.centerLat2D = 24;
+      stage.centerLng2D = 135;
+      stage.globeYaw = -2.25;
+      stage.globePitch = 0.35;
+      stage.globeZoom = 1.0;
+      if (!stage.usingFallback && stage.leafletMap) {
+        stage.leafletMap.setView([24, 145], 2, { animate: true });
+      }
+      renderStageNow();
+      showToast("View reset");
+    }
+
+    function attachCanvasGestures() {
+      const c2D = $("#fallback2DCanvas");
+      const c3D = $("#globe3DCanvas");
+
+      if (c2D) {
+        c2D.onpointerdown = (e) => {
+          stage.pointerDown = true;
+          stage.pointerMode = "2d";
+          stage.lastX = e.clientX;
+          stage.lastY = e.clientY;
+        };
+        c2D.onwheel = (e) => {
+          e.preventDefault();
+          adjustZoom(e.deltaY < 0 ? 1.15 : 0.87);
+        };
+      }
+
+      if (c3D) {
+        c3D.onpointerdown = (e) => {
+          stage.pointerDown = true;
+          stage.pointerMode = "3d";
+          stage.lastX = e.clientX;
+          stage.lastY = e.clientY;
+        };
+        c3D.onwheel = (e) => {
+          e.preventDefault();
+          adjustZoom(e.deltaY < 0 ? 1.12 : 0.89);
+        };
+      }
+
+      window.onpointermove = (e) => {
+        if (!stage.pointerDown) return;
+        const dx = e.clientX - stage.lastX;
+        const dy = e.clientY - stage.lastY;
+        stage.lastX = e.clientX;
+        stage.lastY = e.clientY;
+
+        if (stage.pointerMode === "3d") {
+          stage.globeYaw += dx * 0.008;
+          stage.globePitch = Math.max(-1.15, Math.min(1.15, stage.globePitch + dy * 0.006));
+          draw3DGlobe();
+        } else if (stage.pointerMode === "2d") {
+          const degLng = 360 / (Math.max(420, window.innerWidth * 0.65) * stage.zoom2D);
+          const degLat = 165 / (Math.max(320, window.innerHeight * 0.65) * stage.zoom2D);
+          stage.centerLng2D = stage.centerLng2D - dx * degLng;
+          stage.centerLat2D = clampLat(stage.centerLat2D + dy * degLat);
+          drawFallback2D();
+        }
+      };
+
+      window.onpointerup = () => {
+        stage.pointerDown = false;
+        stage.pointerMode = null;
+      };
+    }
+
+    function rectsOverlap(a, b) {
+      return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+    }
+
+    function drawLeafletCorridorsAndUnits() {
+      if (!stage.leafletMap || !stage.overlayGroup) return;
+      stage.overlayGroup.clearLayers();
+
+      const selected = state.units.find((u) => u.id === state.selectedUnitId);
+      const activeCorridors = getFilteredCorridors();
+
+      for (const corr of activeCorridors) {
+        const isHighlighted = selected && selected.corridorId === corr.id;
+        const latlngs = corr.waypoints.map(([lat, lng]) => [lat, lng]);
+        L.polyline(latlngs, {
+          color: corr.mode === "Aircraft" ? "#38bdf8" : corr.mode === "Ship" ? "#34d399" : "#fbbf24",
+          weight: isHighlighted ? 4.2 : 2.5,
+          dashArray: corr.mode === "Aircraft" ? "7 6" : null,
+          opacity: isHighlighted ? 1 : 0.9
+        }).addTo(stage.overlayGroup);
+      }
+
+      const placedRects = [];
+
+      for (const unit of getFilteredUnits()) {
+        const coords = getUnitCoords(unit);
+        const isSel = unit.id === state.selectedUnitId;
+        const marker = L.circleMarker([coords.lat, wrapLng180(coords.lng)], {
+          radius: isSel ? 8.5 : 6,
+          fillColor: statusHex(unit.status),
+          color: isSel ? "#fef08a" : "#ffffff",
+          weight: isSel ? 2.6 : 2,
+          fillOpacity: 1
+        });
+        marker.on("click", () => selectUnit(unit.id));
+
+        if (state.showLabels || isSel) {
+          const pt = stage.leafletMap.latLngToContainerPoint([coords.lat, wrapLng180(coords.lng)]);
+          const labelText = `${modeSymbol(unit.transportType)} ${unit.id}`;
+          const rect = { x: pt.x + 8, y: pt.y - 12, w: labelText.length * 7 + 14, h: 20 };
+          if (isSel || !placedRects.some((r) => rectsOverlap(rect, r))) {
+            placedRects.push(rect);
+            marker.bindTooltip(labelText, {
+              permanent: true,
+              direction: "right",
+              className: isSel ? "alx-label alx-label-selected" : "alx-label"
+            });
+          }
+        }
+        marker.addTo(stage.overlayGroup);
+      }
+    }
+
+    /**
+     * =========================================================================
+     * COLLISION-FREE LABEL ENGINE (placedRects) + 2D FALLBACK & 3D GLOBE
+     * =========================================================================
+     */
+
+    function project2D(lat, lng, w, h) {
+      const spanLng = 360 / stage.zoom2D;
+      const spanLat = 165 / stage.zoom2D;
+      const leftLng = stage.centerLng2D - spanLng / 2;
+      const topLat = stage.centerLat2D + spanLat / 2;
+      return {
+        x: ((lng - leftLng) / spanLng) * w,
+        y: ((topLat - lat) / spanLat) * h
+      };
+    }
+
+    function placeCollisionFreeLabel(ctx, text, ax, ay, w, h, placedRects, highPriority = false) {
+      ctx.font = highPriority ? "600 11px Inter, sans-serif" : "500 10.5px Inter, sans-serif";
+      const tw = ctx.measureText(text).width;
+      const pad = 7;
+      const bw = Math.ceil(tw + pad * 2);
+      const bh = 20;
+
+      const slots = [
+        { x: ax + 10, y: ay - bh / 2 },
+        { x: ax - bw - 10, y: ay - bh / 2 },
+        { x: ax - bw / 2, y: ay - bh - 10 },
+        { x: ax - bw / 2, y: ay + 10 }
+      ];
+
+      for (const s of slots) {
+        const x = Math.max(8, Math.min(w - bw - 8, s.x));
+        const y = Math.max(54, Math.min(h - bh - 44, s.y));
+        const rect = { x: x - 3, y: y - 2, w: bw + 6, h: bh + 4 };
+        const overlaps = placedRects.some((b) => rectsOverlap(rect, b));
+        if (!overlaps || highPriority) {
+          placedRects.push(rect);
+          ctx.fillStyle = highPriority ? "rgba(15, 76, 129, 0.96)" : "rgba(255, 255, 255, 0.94)";
+          ctx.strokeStyle = highPriority ? "#93c5fd" : "rgba(15, 23, 42, 0.16)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.roundRect(x, y, bw, bh, 6);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = highPriority ? "#ffffff" : "#14181f";
+          ctx.textBaseline = "middle";
+          ctx.fillText(text, x + pad, y + bh / 2 + 0.5);
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function drawFallback2D() {
+      const canvas = $("#fallback2DCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const { w, h, dpr } = fitCanvasBuffers();
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+
+      const oceanGrad = ctx.createLinearGradient(0, 0, 0, h);
+      oceanGrad.addColorStop(0, "#092138");
+      oceanGrad.addColorStop(0.5, "#0e3352");
+      oceanGrad.addColorStop(1, "#071828");
+      ctx.fillStyle = oceanGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.14)";
+      ctx.lineWidth = 1;
+      for (let lng = -180; lng <= 360; lng += 30) {
+        const a = project2D(-72, lng, w, h);
+        const b = project2D(78, lng, w, h);
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+      }
+
+      const landmasses = [
+        [
+          [70, -165], [64, -142], [59, -135], [48, -124], [38, -122], [32, -117],
+          [23, -110], [16, -95], [10, -84], [19, -96], [29, -90], [25, -80],
+          [35, -75], [44, -66], [52, -56], [62, -64], [71, -96], [71, -156]
+        ],
+        [
+          [11, -74], [6, -52], [0, -50], [-8, -35], [-23, -43], [-38, -58],
+          [-54, -68], [-42, -73], [-18, -71], [-4, -81], [9, -79]
+        ],
+        [
+          [71, 25], [64, 12], [58, 6], [48, -5], [37, -9], [36, 4], [43, 15],
+          [38, 24], [41, 29], [46, 31], [55, 20], [60, 28], [66, 34], [70, 42]
+        ],
+        [
+          [36, -6], [32, 10], [31, 32], [22, 37], [12, 44], [11, 51], [2, 45],
+          [-11, 40], [-26, 33], [-34, 18], [-22, 14], [-5, 9], [5, 3], [6, -5], [15, -17]
+        ],
+        [
+          [72, 45], [68, 75], [73, 110], [66, 170], [59, 162], [52, 142], [43, 132],
+          [35, 129], [31, 121], [22, 114], [14, 109], [2, 104], [8, 98], [21, 89],
+          [19, 73], [24, 67], [26, 56], [29, 48], [38, 36], [45, 39], [56, 40]
+        ],
+        [
+          [-12, 131], [-15, 142], [-24, 152], [-37, 150], [-38, 141], [-32, 115],
+          [-21, 114], [-14, 123]
+        ]
+      ];
+
+      ctx.fillStyle = "#294939";
+      ctx.strokeStyle = "#4b7961";
+      ctx.lineWidth = 1.2;
+      for (const shift of [-360, 0, 360]) {
+        for (const poly of landmasses) {
+          ctx.beginPath();
+          poly.forEach(([lat, lng], idx) => {
+            const p = project2D(lat, lng + shift, w, h);
+            if (idx === 0) ctx.moveTo(p.x, p.y);
+            else ctx.lineTo(p.x, p.y);
+          });
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+      }
+
+      const placedRects = [];
+      const activeCorridors = getFilteredCorridors();
+      const selected = state.units.find((u) => u.id === state.selectedUnitId);
+
+      for (const corr of activeCorridors) {
+        const isHighlighted = selected && selected.corridorId === corr.id;
+        const pts = corr.waypoints.map(([lat, lng]) => project2D(lat, lng, w, h));
+        ctx.save();
+        ctx.beginPath();
+        pts.forEach((p, idx) => {
+          if (idx === 0) ctx.moveTo(p.x, p.y);
+          else ctx.lineTo(p.x, p.y);
+        });
+        ctx.strokeStyle =
+          corr.mode === "Aircraft" ? "#38bdf8" : corr.mode === "Ship" ? "#34d399" : "#fbbf24";
+        ctx.lineWidth = isHighlighted ? 3.8 : 2.1;
+        if (corr.mode === "Aircraft") ctx.setLineDash([7, 5]);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      for (const hub of HUBS) {
+        if (state.routesOnly) {
+          const near = activeCorridors.some((c) =>
+            c.waypoints.some(([lat, lng]) => Math.hypot(lat - hub.lat, lng - hub.lng) < 14)
+          );
+          if (!near && hub.id !== "badulla") continue;
+        }
+        const pt = project2D(hub.lat, hub.lng, w, h);
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 3.5, 0, Math.PI * 2);
+        ctx.fillStyle = "#f8fafc";
+        ctx.fill();
+        ctx.strokeStyle = "#0f4c81";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        if (state.showLabels) {
+          placeCollisionFreeLabel(ctx, hub.name, pt.x, pt.y, w, h, placedRects, false);
+        }
+      }
+
+      for (const unit of getFilteredUnits()) {
+        const coords = getUnitCoords(unit);
+        const pt = project2D(coords.lat, coords.lng, w, h);
+        const isSel = unit.id === state.selectedUnitId;
+
+        if (isSel) {
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, 12.5, 0, Math.PI * 2);
+          ctx.strokeStyle = "rgba(254, 240, 138, 0.85)";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, isSel ? 7.5 : 5.8, 0, Math.PI * 2);
+        ctx.fillStyle = statusHex(unit.status);
+        ctx.fill();
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        if (state.showLabels || isSel) {
+          placeCollisionFreeLabel(
+            ctx,
+            `${modeSymbol(unit.transportType)} ${unit.id}`,
+            pt.x,
+            pt.y,
+            w,
+            h,
+            placedRects,
+            isSel
+          );
+        }
+      }
+
+      ctx.restore();
+    }
+
+    function projectSpherePoint(lat, lng, yaw, pitch) {
+      const phi = (90 - lat) * (Math.PI / 180);
+      const theta = lng * (Math.PI / 180) + yaw;
+      const sinPhi = Math.sin(phi);
+      const x = sinPhi * Math.cos(theta);
+      const y = Math.cos(phi);
+      const z = sinPhi * Math.sin(theta);
+      const cosP = Math.cos(pitch);
+      const sinP = Math.sin(pitch);
+      return { x, y: y * cosP - z * sinP, z: y * sinP + z * cosP };
+    }
+
+    function draw3DGlobe() {
+      const canvas = $("#globe3DCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const { w, h, dpr } = fitCanvasBuffers();
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, w, h);
+
+      const cx = w / 2;
+      const cy = h / 2;
+      const r = Math.min(w, h) * 0.39 * stage.globeZoom;
+
+      const bg = ctx.createRadialGradient(cx, cy, r * 0.2, cx, cy, Math.max(w, h) * 0.75);
+      bg.addColorStop(0, "#102a43");
+      bg.addColorStop(1, "#06101a");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      const sphereGrad = ctx.createRadialGradient(cx - r * 0.3, cy - r * 0.3, r * 0.1, cx, cy, r);
+      sphereGrad.addColorStop(0, "#1d4ed8");
+      sphereGrad.addColorStop(0.55, "#0f3554");
+      sphereGrad.addColorStop(1, "#071829");
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fillStyle = sphereGrad;
+      ctx.fill();
+      ctx.strokeStyle = "rgba(125, 211, 252, 0.35)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, r - 0.5, 0, Math.PI * 2);
+      ctx.clip();
+
+      const selected = state.units.find((u) => u.id === state.selectedUnitId);
+
+      for (const corr of getFilteredCorridors()) {
+        const isHighlighted = selected && selected.corridorId === corr.id;
+        ctx.beginPath();
+        let activeSeg = false;
+        for (let i = 0; i < corr.waypoints.length - 1; i++) {
+          const [lat1, lng1] = corr.waypoints[i];
+          const [lat2, lng2] = corr.waypoints[i + 1];
+          const steps = 20;
+          for (let s = 0; s <= steps; s++) {
+            const t = s / steps;
+            const p = projectSpherePoint(
+              lat1 + (lat2 - lat1) * t,
+              lng1 + (lng2 - lng1) * t,
+              stage.globeYaw,
+              stage.globePitch
+            );
+            if (p.z > 0.04) {
+              const sx = cx + p.x * r;
+              const sy = cy - p.y * r;
+              if (!activeSeg) {
+                ctx.moveTo(sx, sy);
+                activeSeg = true;
+              } else {
+                ctx.lineTo(sx, sy);
+              }
+            } else {
+              activeSeg = false;
+            }
+          }
+        }
+        ctx.strokeStyle =
+          corr.mode === "Aircraft" ? "#38bdf8" : corr.mode === "Ship" ? "#34d399" : "#fbbf24";
+        ctx.lineWidth = isHighlighted ? 4.0 : 2.5;
+        ctx.stroke();
+      }
+
+      const placedRects = [];
+      for (const unit of getFilteredUnits()) {
+        const coords = getUnitCoords(unit);
+        const p = projectSpherePoint(coords.lat, coords.lng, stage.globeYaw, stage.globePitch);
+        if (p.z <= 0) continue;
+        const sx = cx + p.x * r;
+        const sy = cy - p.y * r;
+        const isSel = unit.id === state.selectedUnitId;
+
+        if (isSel) {
+          ctx.beginPath();
+          ctx.arc(sx, sy, 11.5, 0, Math.PI * 2);
+          ctx.strokeStyle = "rgba(254, 240, 138, 0.85)";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+
+        ctx.beginPath();
+        ctx.arc(sx, sy, isSel ? 7 : 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = statusHex(unit.status);
+        ctx.fill();
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        if (state.showLabels || isSel) {
+          placeCollisionFreeLabel(ctx, unit.id, sx, sy, w, h, placedRects, isSel);
+        }
+      }
+
+      ctx.restore();
+      ctx.restore();
+    }
+
+    /**
+     * =========================================================================
+     * REMAINING CONTROL TOWER MODULES
+     * =========================================================================
+     */
+
+    function renderFleetTab() {
+      const container = $("#appContent");
+      if (!container) return;
+      container.innerHTML = `
+        <div class="h-full overflow-y-auto bg-[#ffffff] border border-[#e5e0d5] rounded-2xl p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="font-bold text-base">Fleet &amp; Cargo Manifest</h2>
+              <p class="text-xs text-[#6b7280]">Real-time progress, speed, and cargo status across Sea, Air &amp; Road</p>
+            </div>
+            <button type="button" onclick="switchTab('map')" class="ctrl-btn active">View on Map</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-[#e5e0d5] text-[#6b7280]">
+                  <th class="py-2.5 px-3">Unit</th>
+                  <th class="py-2.5 px-3">Mode</th>
+                  <th class="py-2.5 px-3">Corridor</th>
+                  <th class="py-2.5 px-3">Progress</th>
+                  <th class="py-2.5 px-3">Cargo</th>
+                  <th class="py-2.5 px-3">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${state.units.map((u) => `
+                  <tr class="border-b border-[#f2efe9] hover:bg-[#faf8f4]">
+                    <td class="py-2.5 px-3 font-bold">${u.id} · ${u.name}</td>
+                    <td class="py-2.5 px-3">${modeSymbol(u.transportType)} ${u.transportType}</td>
+                    <td class="py-2.5 px-3 mono">${u.corridorId}</td>
+                    <td class="py-2.5 px-3 mono">${Math.round(u.progress * 100)}%</td>
+                    <td class="py-2.5 px-3">${u.cargo}</td>
+                    <td class="py-2.5 px-3"><span class="badge ${statusBadgeClass(u.status)}">${u.status}</span></td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAiTab() {
+      const container = $("#appContent");
+      if (!container) return;
+      container.innerHTML = `
+        <div class="h-full overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          ${state.units.map((u) => `
+            <div class="bg-[#ffffff] border border-[#e5e0d5] rounded-2xl p-4 flex flex-col justify-between gap-3">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <div class="font-bold text-sm">${modeSymbol(u.transportType)} ${u.id} · ${u.name}</div>
+                  <span class="badge ${statusBadgeClass(u.status)}">${u.status}</span>
+                </div>
+                <div class="mt-1 text-xs text-[#6b7280] mono">Corridor: ${u.corridorId} · Forecast: ${u.forecast}</div>
+                <p class="mt-2.5 text-xs text-[#14181f] bg-[#faf8f4] border border-[#e5e0d5] rounded-xl p-3">${u.advisory}</p>
+              </div>
+              <div class="flex justify-end">
+                <button type="button" onclick="applyAdvisory('${u.id}')" class="ctrl-btn active">Apply Advisory</button>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function applyAdvisory(unitId) {
+      const unit = state.units.find((u) => u.id === unitId);
+      if (!unit) return;
+      unit.status = "On time";
+      unit.forecast = "+0h 06m (89% conf.)";
+      logAudit(`Applied AI reroute/schedule advisory to ${unit.id}`);
+      showToast(`Advisory applied for ${unit.id}`);
+      renderAiTab();
+      refreshHeaderStats();
+    }
+
+    function renderAlertsTab() {
+      const container = $("#appContent");
+      if (!container) return;
+      container.innerHTML = `
+        <div class="h-full overflow-y-auto bg-[#ffffff] border border-[#e5e0d5] rounded-2xl p-4 space-y-4">
+          <div>
+            <h2 class="font-bold text-base">Alerts &amp; Webhooks</h2>
+            <p class="text-xs text-[#6b7280]">Webhook delivery endpoints and operator audit log</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            ${state.webhooks.map((wh) => `
+              <div class="p-3.5 rounded-xl bg-[#faf8f4] border border-[#e5e0d5] flex items-center justify-between">
+                <div>
+                  <div class="font-bold text-xs">${wh.name}</div>
+                  <div class="text-[11px] text-[#6b7280] mono mt-0.5">${wh.endpoint}</div>
+                </div>
+                <span class="badge badge-ok">${wh.deliveries} sent</span>
+              </div>
+            `).join("")}
+          </div>
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-[#6b7280] mb-2">Audit Log</div>
+            <div class="space-y-1.5 text-xs">
+              ${state.auditTrail.map((item) => `
+                <div class="p-2.5 rounded-lg bg-[#faf8f4] border border-[#e5e0d5] flex items-center gap-3">
+                  <span class="mono text-[#6b7280]">${item.ts}</span>
+                  <span>${item.text}</span>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderKafkaTab() {
+      const container = $("#appContent");
+      if (!container) return;
+      container.innerHTML = `
+        <div class="h-full overflow-y-auto bg-[#ffffff] border border-[#e5e0d5] rounded-2xl p-4">
+          <h2 class="font-bold text-base mb-1">Kafka &amp; Edge Sync</h2>
+          <p class="text-xs text-[#6b7280] mb-4">Streaming telemetry ingestion metrics across maritime, aviation, and road feeds</p>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            ${state.kafkaStreams.map((ks) => `
+              <div class="p-4 rounded-xl bg-[#faf8f4] border border-[#e5e0d5] space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="mono font-bold text-xs text-[#0f4c81]">${ks.topic}</span>
+                  <span class="badge badge-ok">${ks.status}</span>
+                </div>
+                <div class="text-xs text-[#4b5563]">Throughput: <strong class="mono">${ks.throughput}</strong></div>
+                <div class="text-xs text-[#4b5563]">Partitions: <strong class="mono">${ks.partitions}</strong> · Lag: <strong class="mono">${ks.lag}</strong></div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderRaidTab() {
+      const container = $("#appContent");
+      if (!container) return;
+      container.innerHTML = `
+        <div class="h-full overflow-y-auto bg-[#ffffff] border border-[#e5e0d5] rounded-2xl p-4">
+          <h2 class="font-bold text-base mb-1">Sprint &amp; RAID Log</h2>
+          <p class="text-xs text-[#6b7280] mb-4">Engineering delivery milestones and operational risk tracking</p>
+          <div class="space-y-2.5">
+            ${state.raidBacklog.map((row) => `
+              <div class="p-3.5 rounded-xl bg-[#faf8f4] border border-[#e5e0d5] flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs font-bold"><span class="mono text-[#0f4c81]">${row.key}</span> · ${row.summary}</div>
+                  <div class="text-[11px] text-[#6b7280] mt-0.5">Owner: ${row.owner} · ${row.pts} pts</div>
+                </div>
+                <span class="badge ${row.state === "Done" ? "badge-ok" : "badge-warn"}">${row.state}</span>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * =========================================================================
+     * LIVE SIMULATION LOOP & INITIALIZATION
+     * =========================================================================
+     */
+
+    setInterval(() => {
+      const now = Date.now();
+      const dt = Math.min(2, (now - state.lastTickMs) / 1000);
+      state.lastTickMs = now;
+
+      for (const unit of state.units) {
+        unit.progress += 0.00045 * state.simSpeed * dt;
+        if (unit.progress > 1) unit.progress = 0.04;
+      }
+
+      const tickLabel = $("#liveTickLabel");
+      if (tickLabel) tickLabel.textContent = "Simulation · sample data";
+
+      if (state.activeTab === "map") {
+        if (stage.is3DGlobe) {
+          draw3DGlobe();
+        } else if (!stage.usingFallback && stage.leafletMap) {
+          drawLeafletCorridorsAndUnits();
+        } else {
+          drawFallback2D();
+        }
+      }
+    }, 1000);
+
+    document.addEventListener("DOMContentLoaded", () => {
+      renderCurrentView();
+    });
+  </script>
+</body>
+</html>
