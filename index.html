@@ -1,6 +1,23 @@
 <!DOCTYPE html><html lang="en" data-theme="dark"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+/* Remove ChatGPT attribution parameters from the visible portfolio URL. */
+(function () {
+  try {
+    var current = new URL(window.location.href);
+    if (current.searchParams.get("utm_source") === "chatgpt.com") {
+      current.searchParams.delete("utm_source");
+      var cleanUrl = current.pathname +
+        (current.searchParams.toString() ? "?" + current.searchParams.toString() : "") +
+        current.hash;
+      window.history.replaceState(window.history.state, document.title, cleanUrl);
+    }
+  } catch (error) {
+    /* Leave the page usable if URL cleanup is unavailable. */
+  }
+})();
+</script>
 <meta name="description" content="Personal portfolio of Dhananjith Swarnahansa, an Industrial Information Technology undergraduate interested in IT project management, Agile delivery, and project coordination.">
 <meta name="theme-color" content="#070b16">
 <link rel="canonical" href="https://dhananjith1.github.io/portfolio/">
