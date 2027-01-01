@@ -259,6 +259,46 @@ th,td{font-size:14px}
  .test-row small{font-size:13px}
 }
 
+
+/* ===== Sample test report rows: clearly readable ===== */
+#testing .test-list{gap:12px}
+#testing .test-row{
+  padding:20px 22px;
+  min-height:82px;
+  gap:18px;
+  border-radius:14px;
+}
+#testing .test-row>div{flex:1;min-width:0}
+#testing .test-row b{
+  font-size:20px;
+  line-height:1.45;
+  font-weight:700;
+}
+#testing .test-row small{
+  display:block;
+  font-size:17px;
+  line-height:1.6;
+  margin-top:6px;
+}
+#testing .test-status{
+  font-size:16px;
+  padding:10px 14px;
+  min-width:100px;
+  text-align:center;
+}
+@media(max-width:720px){
+  #testing .test-row{padding:17px;min-height:76px;gap:12px}
+  #testing .test-row b{font-size:18px}
+  #testing .test-row small{font-size:15px}
+  #testing .test-status{font-size:14px;min-width:86px;padding:8px 10px}
+}
+@media(max-width:420px){
+  #testing .test-row{gap:10px;flex-wrap:wrap}
+  #testing .test-row b{font-size:17px}
+  #testing .test-row small{font-size:14px}
+  #testing .test-status{margin-left:auto}
+}
+
 </style>
 </head>
 <body>
