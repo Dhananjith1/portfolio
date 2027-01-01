@@ -400,7 +400,16 @@ function posPage(){const active=activeShift();if(!active)return pageHead('Fare c
       await scanner.start(camera.id,{fps:10,qrbox:{width:230,height:230},aspectRatio:1},decodedText=>{
         if(!cardQrScanRequested)return;
         const raw=String(decodedText||'').trim();
-        const cardNumber=raw.toUpperCase().startsWith('ETRANSIT:CARD:')?raw.slice('ETRANSIT:CARD:'.length).trim().toUpperCase():raw.toUpperCase();
+        let cardNumber='';
+        if(raw.toUpperCase().startsWith('ETRANSIT:CARD:')){
+          cardNumber=raw.slice('ETRANSIT:CARD:'.length).trim().toUpperCase();
+        }else{
+          try{
+            const scannedUrl=new URL(raw);
+            cardNumber=String(scannedUrl.searchParams.get('transitCard')||scannedUrl.searchParams.get('card')||'').trim().toUpperCase();
+          }catch(e){}
+          if(!cardNumber)cardNumber=raw.toUpperCase();
+        }
         const card=findTransitCard(cardNumber);
         if(!card){toast('This QR does not match a transit card in this demo workspace.');return;}
         if(card.status!=='Active'){toast('This transit card is frozen. Ask the passenger to contact support.');return;}
@@ -420,7 +429,9 @@ function posPage(){const active=activeShift();if(!active)return pageHead('Fare c
     if(!container||!card)return;
     container.innerHTML='';
     if(!window.QRCode){container.textContent='QR generator unavailable. You can still share the card number.';return;}
-    new QRCode(container,{text:'ETRANSIT:CARD:'+card.id,width:168,height:168,colorDark:'#143b32',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
+    const qrUrl=new URL('https://dhananjith1.github.io/portfolio/e-transit/');
+    qrUrl.searchParams.set('transitCard',card.id);
+    new QRCode(container,{text:qrUrl.toString(),width:168,height:168,colorDark:'#143b32',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
   }
   function updatePaymentUI(){document.querySelectorAll('[data-action="payment-method"]').forEach(btn=>btn.classList.toggle('active',btn.dataset.method===selectedMethod));const cashWrap=$('#cash-tender-wrap');if(cashWrap)cashWrap.classList.toggle('hidden',selectedMethod!=='Cash');const cardInput=$('#fare-card-number');if(cardInput)cardInput.setAttribute('aria-label',selectedMethod==='Card'?'Passenger transit card number required':'Passenger transit card number');}
   function updateFarePreview(){const active=activeShift(),route=db.routes.find(r=>r.id===active?.route);if(!route)return;const from=$('#fare-from')?.value,to=$('#fare-to')?.value,i=route.stops.indexOf(from),j=route.stops.indexOf(to),valid=i>=0&&j>i,stages=valid?j-i:0,amount=valid?Math.max(20,Math.round(Number(route.fare)*stages/(route.stops.length-1))):0;const a=$('#fare-stages'),b=$('#fare-total'),c=$('#fare-due');if(a)a.textContent=String(stages);if(b)b.textContent=money(amount);if(c)c.textContent=money(amount);const card=findTransitCard($('#fare-card-number')?.value),typed=String($('#fare-card-number')?.value||'').trim(),box=$('#selected-card-balance');if(box)box.textContent=card?'Card '+card.id+' · '+card.name+' · Available balance '+money(card.balance)+(card.balance<amount?' · Insufficient for this fare':' · '+(card.status==='Active'?'Ready':'Frozen')):typed?'No matching transit card found. Check the number or scan the passenger QR.':'Enter a passenger card number or choose Cash.';const cash=Number($('#cash-received')?.value||0),hint=$('#cash-change');if(hint)hint.textContent=cash>=amount&&amount>0?'Change due: '+money(cash-amount):'Cash shortfall: '+money(Math.max(0,amount-cash));}
