@@ -429,9 +429,8 @@ function posPage(){const active=activeShift();if(!active)return pageHead('Fare c
     if(!container||!card)return;
     container.innerHTML='';
     if(!window.QRCode){container.textContent='QR generator unavailable. You can still share the card number.';return;}
-    const qrUrl='https://dhananjith1.github.io/portfolio/e-transit/?transitCard='+encodeURIComponent(card.id);
     try{
-      new QRCode(container,{text:qrUrl,width:168,height:168,colorDark:'#143b32',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
+      new QRCode(container,{text:String(card.id),width:168,height:168,colorDark:'#143b32',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
     }catch(error){
       container.textContent='Unable to create the QR code. Please refresh this page.';
       console.error('e-Transit QR generation failed:',error);
