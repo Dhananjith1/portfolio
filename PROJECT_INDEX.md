@@ -25,7 +25,7 @@ The following case studies have been added to this repository as documentation. 
 | Telecom Service Assurance | ITSM / SLA governance simulation | [Open case study](case-studies/telecom-service-assurance.md) |
 | AegisLogix | Supply-chain planning simulation | [Open case study](case-studies/aegislogix.md) |
 | e-Transit | Transit payment delivery simulation | [Open case study](case-studies/e-transit.md) |
-| AeroHive | Disaster-relief fleet planning simulation | [Open case study](case-studies/aerohive.md) |
+| AeroHive | Disaster-relief fleet planning simulation | [Open case study](case-studies/aerohive.md) · [Interactive demo](https://dhananjith1.github.io/portfolio/projects/aerohive/) |
 | ColdPulse | Medicine cold-chain planning simulation | [Open case study](case-studies/coldpulse.md) |
 | DIMO AgriCare | Field-service dispatch simulation | [Open case study](case-studies/dimo-agricare.md) |
 
