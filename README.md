@@ -6,7 +6,7 @@ Static portfolio website (plain HTML, CSS and JavaScript, no build step).
 ## Project documentation
 
 - `PROJECT_INDEX.md` – index separating existing published/academic projects from planning simulations.
-- `case-studies/` – six GitHub-hosted project-management simulation documents, including Telecom Service Assurance, AegisLogix, e-Transit, AeroHive, ColdPulse, and DIMO AgriCare.
+- `case-studies/` – five GitHub-hosted project-management simulation documents, including Telecom Service Assurance, AegisLogix, e-Transit, ColdPulse, and DIMO AgriCare.
 
 Simulation documents clearly identify assumptions, planned targets, and outcomes that have not been measured in a live environment.
 

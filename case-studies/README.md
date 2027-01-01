@@ -9,9 +9,8 @@ They are **not** software implementation repositories. Where a project includes 
 1. [Telecom Service Assurance — ITSM & SLA Governance](telecom-service-assurance.md)
 2. [AegisLogix — AI Supply Chain Platform](aegislogix.md)
 3. [e-Transit — Smart Transit Ecosystem](e-transit.md)
-4. [AeroHive — Autonomous Drone Fleet for Disaster Relief](aerohive.md)
-5. [ColdPulse — Last-Mile Cold-Chain Monitoring](coldpulse.md)
-6. [DIMO AgriCare — Field-Service Dispatch](dimo-agricare.md)
+4. [ColdPulse — Last-Mile Cold-Chain Monitoring](coldpulse.md)
+5. [DIMO AgriCare — Field-Service Dispatch](dimo-agricare.md)
 
 ## How to read these documents
 
