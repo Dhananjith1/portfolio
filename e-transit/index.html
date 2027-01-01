@@ -243,7 +243,7 @@ tbody tr:hover td{background:#fbfcf9}
           <button class="btn btn-primary btn-block" type="submit">Sign in to ${roleNames[staffRoleChoice]} ${I('arrow')}</button>
         </form>
         <div class="auth-switch"><button type="button" data-action="back-to-passenger">← Back to passenger sign in</button></div>
-        ${showDemoCredentials?'<div class="demo-hint"><b>Demo login details</b><br>Username: <code>'+esc(demoAccount.username)+'</code><br>Password: <code>'+esc(demoAccount.password)+'</code><br>These credentials are for this public demo only.</div>':'<div class="demo-hint"><b>Conductor account</b><br>Use the username and password configured by the administrator for this conductor.</div>'}`
+`
       : authMode==='signup'
       ? `<h2>Create your passenger account</h2><p>Register your own travel profile and get a demo transit card.</p>
         <form id="signup-form">
