@@ -33,6 +33,166 @@
 @media(max-width:980px){.metrics{grid-template-columns:repeat(2,1fr)}.box-grid,.stake-grid{grid-template-columns:repeat(2,1fr)}.nav a{padding:8px}.head-actions .demo-chip{display:none}}
 @media(max-width:720px){.wrap{width:min(100% - 26px,600px)}.header-in{height:64px}.brand b{font-size:14px}.nav{display:none;position:absolute;top:64px;left:13px;right:13px;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow);border-radius:13px;padding:8px;flex-direction:column;align-items:stretch}.nav.open{display:flex}.nav a{padding:10px}.menu{display:inline-flex}.hero{grid-template-columns:1fr;padding-top:29px;gap:15px}.hero-art{min-height:230px}.content-grid,.two-col,.review-grid,.project-grid{grid-template-columns:1fr}.how{grid-template-columns:1fr}.alert-list{grid-template-columns:1fr}.section-head{align-items:flex-start;flex-direction:column}.roadmap{grid-template-columns:repeat(2,1fr)}.panel{padding:14px}.raid-grid,.scope-grid{grid-template-columns:1fr}.demo-chip{display:none!important}}
 @media(max-width:420px){.metrics{gap:7px}.metric{padding:11px}.metric strong{font-size:22px}.metric-head{font-size:9px}.metric-icon{width:25px;height:25px}.box-grid{gap:7px}.box-card{padding:10px}.temp{font-size:23px}.try-grid{grid-template-columns:1fr}.roadmap{gap:7px}.sprint{padding:10px}.hero h1{font-size:36px}.tools .control{min-width:0;flex:1}.button{padding:9px 11px}}
+
+/* ===== Readability pass: larger type, clearer hierarchy, calmer spacing ===== */
+body{font-size:16px;line-height:1.65;color:#24372d}
+.wrap{width:min(1180px,calc(100% - 48px))}
+.nav a{font-size:14px;padding:10px 12px}
+.brand b{font-size:18px}.brand small{font-size:12px}
+.demo-chip{font-size:12px}
+.button{font-size:14px;padding:11px 16px}
+.button.small{font-size:12px;padding:9px 12px}
+.eyebrow{font-size:12px}
+h1{font-size:clamp(38px,4.8vw,58px);line-height:1.12}
+.hero-copy{font-size:16px;line-height:1.75;color:#5c6d62}
+.hero-note{font-size:13px}
+.notice{font-size:13px;line-height:1.65;padding:14px 16px}
+.section{padding:29px 0 12px}
+.section-head h2{font-size:26px}
+.section-head p{font-size:14px;line-height:1.55}
+.kicker{font-size:11px}
+.panel{padding:21px}
+.panel-title h3{font-size:17px}
+.muted{font-size:13px;line-height:1.55}
+.metrics{gap:13px}
+.metric{padding:18px}
+.metric-head{font-size:13px}
+.metric-icon{width:34px;height:34px}
+.metric-icon svg{width:19px;height:19px}
+.metric strong{font-size:32px}
+.metric small{font-size:12px}
+.badge{font-size:11px;padding:6px 9px}
+.how{gap:13px}
+.step-card{padding:18px;gap:14px}
+.step-no{width:34px;height:34px;font-size:14px}
+.step-card h3{font-size:15px}
+.step-card p{font-size:13px;line-height:1.65}
+.field label{font-size:14px;margin-bottom:7px}
+.control{font-size:14px;padding:12px 13px;min-height:44px}
+textarea.control{min-height:105px}
+.try-grid{gap:13px}
+.try-actions{gap:10px;margin-top:14px}
+.explain{font-size:13px;line-height:1.7;padding:14px}
+.network-row{padding:15px}
+.network-row b{font-size:14px}
+.network-row small{font-size:12px;line-height:1.5}
+.network-icon{width:40px;height:40px}
+.mini-stat{padding:12px}
+.mini-stat span{font-size:12px}
+.mini-stat b{font-size:20px}
+.btn-row{gap:10px}
+.two-col{gap:16px}
+.chart-wrap{height:225px}
+.legend{font-size:12px}
+.box-grid{gap:12px}
+.box-card{padding:16px}
+.box-id{font-size:14px}
+.sensor{font-size:12px}
+.state{font-size:11px;padding:6px 9px}
+.temp{font-size:31px}
+.temp small{font-size:12px}
+.box-foot{font-size:11px;padding-top:11px}
+.alert-list{gap:13px}
+.alert-card{padding:17px}
+.alert-card h3{font-size:15px}
+.alert-card p{font-size:12px;line-height:1.5}
+.alert-temp{font-size:28px}
+.alert-info{font-size:12px;line-height:1.5}
+.alert-bottom{padding-top:13px;margin-top:13px}
+.empty{font-size:13px;line-height:1.6;padding:25px}
+.tools{gap:10px;margin-bottom:13px}
+.tools .control{min-height:44px}
+table{min-width:760px}
+th{font-size:11px;padding:14px 13px}
+td{font-size:12px;padding:14px 13px}
+.reading-temp{font-size:14px}
+.review-grid{gap:15px}
+.review-entry{padding:14px}
+.review-entry b{font-size:13px}
+.review-entry p{font-size:12px;line-height:1.55}
+.sprint{padding:15px}
+.sprint small{font-size:10px}
+.sprint h3{font-size:14px}
+.sprint p{font-size:12px;line-height:1.6}
+.mile{font-size:12px;line-height:1.6;grid-template-columns:84px 1fr;padding:11px 0}
+.scope{padding:16px}
+.scope h3{font-size:14px}
+.scope ul{font-size:12px;line-height:1.6;gap:7px}
+.stake-grid{gap:10px}
+.stake{padding:14px}
+.stake b{font-size:14px}
+.stake small{font-size:11px;line-height:1.6}
+.raid{padding:15px}
+.raid h3{font-size:14px}
+.raid-item{padding:10px 0}
+.raid-item b{font-size:12px;line-height:1.5}
+.raid-item span{font-size:11px;line-height:1.55}
+.test-row{padding:13px}
+.test-row b{font-size:12px}
+.test-row small{font-size:11px;line-height:1.5}
+.test-status{font-size:10px;padding:6px 9px}
+.test-overview b{font-size:26px}
+.footer{font-size:12px;line-height:1.65}
+.footer-note{font-size:12px;line-height:1.7;padding:13px 15px}
+@media(max-width:720px){
+ .wrap{width:calc(100% - 28px)}
+ .nav a{font-size:14px}
+ .hero{padding:30px 0 20px;gap:18px}
+ .hero-copy{font-size:15px}
+ .hero-art{min-height:220px}
+ .section{padding:25px 0 9px}
+ .section-head h2{font-size:23px}
+ .section-head p{font-size:13px}
+ .panel{padding:16px}
+ .metric{padding:14px}
+ .metric-head{font-size:12px}
+ .metric strong{font-size:27px}
+ .metric small{font-size:11px}
+ .box-card{padding:12px}
+ .box-id{font-size:12px}
+ .sensor{font-size:11px}
+ .temp{font-size:26px}
+ .state{font-size:10px}
+ .box-foot{font-size:10px}
+ .chart-wrap{height:205px}
+ .step-card h3{font-size:14px}
+ .step-card p{font-size:13px}
+ .alert-card{padding:14px}
+ .alert-card h3{font-size:14px}
+ .alert-card p,.alert-info{font-size:12px}
+ .review-entry b{font-size:12px}
+ .roadmap{gap:9px}
+ .sprint{padding:12px}
+ .sprint h3{font-size:13px}
+ .sprint p{font-size:11px}
+ .stake{padding:12px}
+ .stake b{font-size:13px}
+ .stake small{font-size:11px}
+}
+@media(max-width:420px){
+ .wrap{width:calc(100% - 24px)}
+ .hero h1{font-size:36px}
+ .hero-copy{font-size:15px}
+ .metrics{gap:8px}
+ .metric{padding:12px}
+ .metric-head{font-size:11px}
+ .metric strong{font-size:24px}
+ .metric small{font-size:10px}
+ .box-grid{gap:8px}
+ .box-card{padding:10px}
+ .box-id{font-size:11px}
+ .sensor{font-size:10px}
+ .temp{font-size:23px}
+ .state{font-size:9px}
+ .box-foot{font-size:9px}
+ .section-head h2{font-size:21px}
+ .control{font-size:14px}
+ .button{font-size:13px}
+ .button.small{font-size:11px}
+ .sprint p{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}}
+
 </style>
 </head>
 <body>
