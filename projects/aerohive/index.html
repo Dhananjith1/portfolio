@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071326">
+  <meta name="description" content="AeroHive is a five-drone disaster-response planning simulation, presented as an interactive project-management case study.">
+  <link rel="canonical" href="https://dhananjith1.github.io/portfolio/projects/aerohive/">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <title>AeroHive — Disaster Response Simulation</title>
+  <style>
+    :root{color-scheme:dark;--bg:#071326;--bg2:#0a1b32;--panel:#0d2039;--panel2:#102743;--ink:#eef6ff;--muted:#9cb1ca;--line:rgba(159,190,224,.16);--blue:#57a5ff;--cyan:#4be0dc;--violet:#a98bff;--orange:#ffbd73;--green:#7ee3b2;--red:#ff8795;--shadow:0 26px 70px rgba(0,0,0,.28);--radius:24px}
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth;scroll-padding-top:94px}
+    body{margin:0;background:radial-gradient(ellipse at 78% 5%,rgba(59,128,217,.17),transparent 30%),radial-gradient(ellipse at 8% 44%,rgba(64,198,194,.08),transparent 28%),var(--bg);color:var(--ink);font-family:Manrope,system-ui,sans-serif;line-height:1.65;overflow-x:hidden}
+    body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background-image:radial-gradient(rgba(134,181,229,.18) .7px,transparent .7px);background-size:25px 25px;mask-image:linear-gradient(180deg,#000,transparent 90%);opacity:.28}
+    a{color:inherit;text-decoration:none}button{font:inherit}
+    .wrap{width:min(1200px,calc(100% - 48px));margin:0 auto}
+    .mono,.eyebrow,.micro,.tag,.metric-label,.table-note,.unit-id{font-family:"DM Mono",monospace;letter-spacing:.06em;text-transform:uppercase}
+    .mono,.eyebrow{font-size:11px;color:var(--cyan)}
+    .topbar{height:78px;position:sticky;top:0;z-index:40;background:rgba(5,17,34,.82);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+    .nav{height:100%;display:flex;align-items:center;justify-content:space-between;gap:20px}
+    .brand{display:flex;align-items:center;gap:12px;font:700 17px "Space Grotesk",sans-serif;letter-spacing:-.04em}
+    .brand-mark{width:38px;height:38px;display:grid;place-items:center;border:1px solid rgba(87,165,255,.4);border-radius:13px;background:linear-gradient(145deg,rgba(87,165,255,.22),rgba(75,224,220,.12));box-shadow:0 0 26px rgba(87,165,255,.12)}
+    .brand-mark svg{width:23px;height:23px}
+    .brand small{display:block;color:var(--muted);font:500 9px "DM Mono",monospace;letter-spacing:.14em;text-transform:uppercase}
+    .nav-links{display:flex;align-items:center;gap:25px;color:#c0d0e4;font-size:12px;font-weight:700}
+    .nav-links a{transition:color .2s}.nav-links a:hover{color:var(--cyan)}
+    .nav-actions{display:flex;align-items:center;gap:10px}
+    .icon-btn,.menu-btn{width:39px;height:39px;border:1px solid var(--line);background:rgba(255,255,255,.035);border-radius:12px;color:var(--ink);display:grid;place-items:center;cursor:pointer}
+    .icon-btn:hover,.menu-btn:hover{border-color:rgba(87,165,255,.55);background:rgba(87,165,255,.1)}
+    .menu-btn{display:none}
+    .btn{min-height:46px;padding:0 18px;display:inline-flex;align-items:center;justify-content:center;gap:10px;border:1px solid var(--line);border-radius:13px;background:rgba(255,255,255,.045);color:var(--ink);font-size:12px;font-weight:800;transition:transform .22s,border-color .22s,background .22s;cursor:pointer}
+    .btn:hover{transform:translateY(-3px);border-color:rgba(87,165,255,.5);background:rgba(87,165,255,.1)}
+    .btn.primary{color:#061426;background:linear-gradient(100deg,#67b3ff,#54e0d8);border:0;box-shadow:0 12px 30px rgba(54,171,216,.2)}
+    .btn.primary:hover{box-shadow:0 16px 38px rgba(54,171,216,.3)}
+    .btn svg{width:16px;height:16px;flex:none}
+    .hero{padding:64px 0 44px;position:relative}
+    .hero-grid{display:grid;grid-template-columns:.92fr 1.08fr;gap:48px;align-items:center}
+    .hero-copy{position:relative;z-index:2}
+    .eyebrow{display:inline-flex;align-items:center;gap:9px;padding:8px 12px;border:1px solid rgba(75,224,220,.23);border-radius:99px;background:rgba(75,224,220,.07)}
+    .live-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 5px rgba(126,227,178,.1);animation:blink 2.1s ease-in-out infinite}
+    h1,h2,h3,p{margin-top:0}
+    h1{font:700 clamp(42px,6.1vw,76px)/.99 "Space Grotesk",sans-serif;letter-spacing:-.065em;margin:24px 0 20px;max-width:650px}
+    .gradient-text{background:linear-gradient(95deg,#73b9ff 5%,#53e6dc 48%,#b69aff 94%);background-clip:text;-webkit-background-clip:text;color:transparent}
+    .hero-copy>p{max-width:540px;color:#b1c3d8;font-size:15px;line-height:1.9}
+    .hero-actions{display:flex;gap:11px;flex-wrap:wrap;margin:27px 0 24px}
+    .hero-foot{display:flex;align-items:center;gap:10px;color:#829ab6;font:10px "DM Mono",monospace;letter-spacing:.08em;text-transform:uppercase}
+    .hero-foot span{width:5px;height:5px;border-radius:50%;background:var(--cyan)}
+    .scene-shell{position:relative;min-width:0;padding:12px;border:1px solid rgba(128,178,231,.2);border-radius:29px;background:linear-gradient(145deg,rgba(25,55,88,.84),rgba(7,21,39,.92));box-shadow:var(--shadow);isolation:isolate}
+    .scene-shell:before{content:"";position:absolute;inset:-1px;border-radius:29px;background:linear-gradient(135deg,rgba(87,165,255,.33),transparent 40%,rgba(75,224,220,.2));z-index:-1;opacity:.8}
+    .scene-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 9px 13px}
+    .scene-top strong{font:600 11px "DM Mono",monospace;letter-spacing:.12em}
+    .scene-label{font:9px "DM Mono",monospace;letter-spacing:.1em;color:#88a3c0}
+    .sample-pill{display:inline-flex;align-items:center;gap:7px;padding:6px 9px;border:1px solid rgba(255,189,115,.22);border-radius:99px;background:rgba(255,189,115,.08);color:#ffd09a;font:9px "DM Mono",monospace;letter-spacing:.09em}
+    .scene-svg{display:block;width:100%;height:auto;border:1px solid rgba(134,183,230,.1);border-radius:19px;background:#0a1a2e}
+    .scene-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 8px 4px;color:#90a7c1;font:9px "DM Mono",monospace;letter-spacing:.08em;text-transform:uppercase}
+    .scene-bottom b{color:var(--cyan);font-weight:500}
+    .unit{filter:drop-shadow(0 4px 10px rgba(60,185,255,.5))}
+    .signal-ring{transform-box:fill-box;transform-origin:center;animation:signal 3.2s ease-out infinite}
+    .signal-ring.delay-1{animation-delay:1s}.signal-ring.delay-2{animation-delay:2s}
+    .signal-line{stroke-dasharray:7 10;animation:dash 5s linear infinite}
+    .scene-shell.is-playing .unit-core{animation:floatUnit 1.7s ease-in-out infinite alternate}
+    .scene-shell.is-playing .unit:nth-of-type(2) .unit-core{animation-delay:.2s}
+    .scene-shell.is-playing .signal-ring{animation-duration:1.3s}
+    .scene-shell.is-playing .play-orb{animation:blink .8s ease-in-out infinite}
+    .scene-foot-card{position:absolute;z-index:3;right:-15px;bottom:76px;width:154px;padding:12px;border:1px solid rgba(126,227,178,.2);border-radius:15px;background:rgba(8,26,46,.95);box-shadow:0 18px 44px rgba(0,0,0,.35);transform:rotate(2deg)}
+    .scene-foot-card small{display:block;color:#88a5c3;font:8px "DM Mono",monospace;letter-spacing:.1em}
+    .scene-foot-card strong{display:block;margin-top:5px;color:#a6f0d0;font:700 11px "Space Grotesk",sans-serif}
+    .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-top:36px}
+    .metric{position:relative;overflow:hidden;padding:18px 19px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,rgba(18,43,70,.87),rgba(9,27,49,.84));transition:transform .25s,border-color .25s}
+    .metric:hover{transform:translateY(-4px);border-color:rgba(87,165,255,.42)}
+    .metric:after{content:"";position:absolute;right:-24px;top:-35px;width:100px;height:100px;border-radius:50%;background:var(--glow,rgba(87,165,255,.12));filter:blur(2px)}
+    .metric-value{position:relative;z-index:1;font:700 34px/1 "Space Grotesk",sans-serif;letter-spacing:-.05em}
+    .metric-label{position:relative;z-index:1;display:block;margin-top:10px;color:#91a8c2;font-size:9px}
+    .section{padding:92px 0;position:relative}
+    .section.alt{background:linear-gradient(180deg,rgba(12,31,54,.54),rgba(7,19,38,.12));border-top:1px solid rgba(151,188,226,.08);border-bottom:1px solid rgba(151,188,226,.08)}
+    .section-head{display:flex;align-items:end;justify-content:space-between;gap:30px;margin-bottom:30px}
+    .section-head h2{font:700 clamp(29px,4vw,43px)/1.07 "Space Grotesk",sans-serif;letter-spacing:-.05em;margin:10px 0 0}
+    .section-head p{max-width:480px;color:var(--muted);font-size:13px;margin:0;line-height:1.85}
+    .eyebrow-num{color:#7e9bbd;font:10px "DM Mono",monospace;letter-spacing:.1em}
+    .overview-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:18px}
+    .panel{border:1px solid var(--line);border-radius:var(--radius);background:linear-gradient(145deg,rgba(17,42,69,.88),rgba(9,27,49,.95));box-shadow:0 20px 50px rgba(0,0,0,.15)}
+    .overview-main{padding:27px;position:relative;overflow:hidden}
+    .overview-main:after{content:"";position:absolute;right:-120px;bottom:-150px;width:360px;height:360px;border-radius:50%;border:1px solid rgba(87,165,255,.17);box-shadow:0 0 0 35px rgba(87,165,255,.025),0 0 0 70px rgba(87,165,255,.02)}
+    .overview-main h3{font:700 23px "Space Grotesk",sans-serif;letter-spacing:-.04em;max-width:480px}
+    .overview-main p{color:#a9bdd4;font-size:13px;line-height:1.9;max-width:600px}
+    .mini-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+    .tag{padding:7px 10px;border:1px solid rgba(87,165,255,.2);border-radius:99px;background:rgba(87,165,255,.07);color:#acd0f7;font-size:8px}
+    .overview-side{display:grid;gap:13px}
+    .info-tile{display:flex;gap:14px;padding:19px;border:1px solid var(--line);border-radius:18px;background:rgba(13,33,57,.74)}
+    .tile-icon{width:40px;height:40px;display:grid;place-items:center;border-radius:13px;flex:none;background:rgba(87,165,255,.12);color:#83c1ff}
+    .tile-icon.cyan{background:rgba(75,224,220,.1);color:var(--cyan)}.tile-icon.violet{background:rgba(169,139,255,.12);color:#c2afff}
+    .tile-icon svg{width:20px;height:20px}
+    .info-tile h3{font:700 13px "Space Grotesk",sans-serif;margin:0 0 5px}
+    .info-tile p{font-size:11px;color:#9ab0c8;margin:0;line-height:1.8}
+    .scenario-layout{display:grid;grid-template-columns:.9fr 1.1fr;gap:20px;align-items:stretch}
+    .scenario-panel{padding:25px}
+    .scenario-switch{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+    .scenario-btn{padding:9px 13px;border:1px solid var(--line);border-radius:11px;background:rgba(255,255,255,.025);color:#a9bdd4;font-size:11px;font-weight:800;cursor:pointer;transition:all .2s}
+    .scenario-btn[aria-pressed=true]{color:#071326;background:linear-gradient(95deg,#73b9ff,#53e1d9);border-color:transparent}
+    .scenario-panel h3{font:700 23px "Space Grotesk",sans-serif;letter-spacing:-.04em;margin:9px 0}
+    .scenario-panel>p{color:#a8bdd3;font-size:12px;line-height:1.9}
+    .scenario-note{padding:13px 14px;border:1px solid rgba(75,224,220,.18);border-radius:13px;background:rgba(75,224,220,.06);color:#a5d9dc;font-size:10px;line-height:1.8}
+    .simulation-stage{padding:16px;position:relative;overflow:hidden;min-height:300px;background:radial-gradient(ellipse at 50% 45%,rgba(43,139,179,.18),transparent 54%),linear-gradient(135deg,#0d2841,#081a30)}
+    .stage-grid{position:absolute;inset:0;opacity:.26;background-image:linear-gradient(rgba(118,176,226,.17) 1px,transparent 1px),linear-gradient(90deg,rgba(118,176,226,.17) 1px,transparent 1px);background-size:34px 34px;mask-image:radial-gradient(ellipse,#000,transparent 83%)}
+    .stage-visual{position:relative;min-height:260px;display:grid;place-items:center}
+    .stage-orbit{position:absolute;width:min(72%,330px);aspect-ratio:1;border:1px dashed rgba(92,188,219,.3);border-radius:50%;animation:slowSpin 36s linear infinite}
+    .stage-orbit:before,.stage-orbit:after{content:"";position:absolute;border:1px solid rgba(92,188,219,.16);border-radius:50%;inset:15%}
+    .stage-orbit:after{inset:31%}
+    .stage-core{position:relative;z-index:2;width:116px;height:116px;border:1px solid rgba(92,211,213,.45);border-radius:32px;display:grid;place-items:center;background:linear-gradient(145deg,rgba(48,148,188,.3),rgba(15,49,78,.9));box-shadow:0 0 0 12px rgba(63,185,196,.04),0 0 70px rgba(55,193,194,.13)}
+    .stage-core svg{width:52px;height:52px}
+    .stage-node{position:absolute;z-index:3;width:38px;height:38px;border:1px solid rgba(115,188,255,.6);border-radius:13px;background:linear-gradient(145deg,#28669a,#123351);display:grid;place-items:center;color:#e9f6ff;font:9px "DM Mono",monospace;box-shadow:0 7px 24px rgba(0,0,0,.25)}
+    .stage-node.n1{top:8%;left:48%}.stage-node.n2{top:33%;right:9%}.stage-node.n3{bottom:8%;left:48%}.stage-node.n4{top:33%;left:9%}.stage-node.n5{bottom:22%;right:17%}
+    .stage-caption{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);white-space:nowrap;color:#9bb9d1;font:9px "DM Mono",monospace;letter-spacing:.1em;text-transform:uppercase}
+    .stage-status{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:10px;padding:12px 13px;border:1px solid var(--line);border-radius:13px;background:rgba(5,19,35,.6)}
+    .stage-status span{color:#91abc5;font-size:10px}.stage-status strong{color:#a8f0d0;font:10px "DM Mono",monospace}
+    .stage-status .status-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--green);margin-right:7px}
+    .workstreams{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+    .work-card{padding:22px;border:1px solid var(--line);border-radius:19px;background:rgba(13,33,57,.8);transition:transform .25s,border-color .25s}
+    .work-card:hover{transform:translateY(-5px);border-color:rgba(87,165,255,.38)}
+    .work-icon{width:43px;height:43px;border-radius:14px;display:grid;place-items:center;margin-bottom:18px;background:rgba(87,165,255,.12);color:#86c6ff}
+    .work-card:nth-child(2) .work-icon{background:rgba(75,224,220,.11);color:var(--cyan)}.work-card:nth-child(3) .work-icon{background:rgba(169,139,255,.12);color:#c2afff}
+    .work-icon svg{width:22px;height:22px}
+    .work-card h3{font:700 16px "Space Grotesk",sans-serif;margin:0 0 8px}
+    .work-card p{color:#9fb4ca;font-size:11px;line-height:1.8;margin:0}
+    .work-owner{display:inline-block;margin-top:17px;padding-top:13px;border-top:1px solid var(--line);width:100%;color:#d6e7f7;font:10px "DM Mono",monospace}
+    .roadmap{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:38px}
+    .roadmap:before{content:"";position:absolute;top:18px;left:8%;right:8%;height:1px;background:linear-gradient(90deg,#4da9ff,#50d9d6,#a98bff);opacity:.5}
+    .milestone{position:relative;padding:0 15px 0 0}
+    .milestone-dot{position:relative;z-index:2;width:37px;height:37px;display:grid;place-items:center;border:1px solid rgba(92,187,229,.45);border-radius:50%;background:#0b213a;color:#9de4e3;font:10px "DM Mono",monospace;box-shadow:0 0 0 7px rgba(9,26,46,.85)}
+    .milestone small{display:block;margin:19px 0 8px;color:#76baff;font:9px "DM Mono",monospace;letter-spacing:.08em;text-transform:uppercase}
+    .milestone h3{font:700 14px "Space Grotesk",sans-serif;margin:0 0 7px}
+    .milestone p{max-width:190px;color:#9aafc6;font-size:10px;line-height:1.8}
+    .sprint-strip{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:17px 20px;margin-top:30px;border:1px solid rgba(169,139,255,.22);border-radius:17px;background:linear-gradient(90deg,rgba(169,139,255,.1),rgba(75,224,220,.055))}
+    .sprint-strip strong{font:700 14px "Space Grotesk",sans-serif}.sprint-strip span{color:#aabed3;font-size:11px}
+    .deliverables{display:grid;grid-template-columns:repeat(5,1fr);gap:11px}
+    .deliverable{min-height:118px;padding:17px;border:1px solid var(--line);border-radius:16px;background:rgba(13,33,57,.74);transition:transform .22s,border-color .22s}
+    .deliverable:hover{transform:translateY(-4px);border-color:rgba(75,224,220,.38)}
+    .deliverable i{display:block;color:var(--cyan);font:10px "DM Mono",monospace;font-style:normal;margin-bottom:12px}
+    .deliverable strong{display:block;font:700 12px/1.45 "Space Grotesk",sans-serif}
+    .raid-tabs{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:17px}
+    .raid-tab{min-width:45px;height:41px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.03);color:#9eb5cf;font:700 11px "DM Mono",monospace;cursor:pointer}
+    .raid-tab[aria-selected=true]{background:linear-gradient(120deg,rgba(87,165,255,.2),rgba(75,224,220,.12));border-color:rgba(87,165,255,.43);color:#dff5ff}
+    .raid-panel{padding:23px;border:1px solid var(--line);border-radius:20px;background:rgba(11,30,52,.8)}
+    .raid-panel h3{font:700 17px "Space Grotesk",sans-serif;margin:0 0 7px}
+    .raid-panel>p{font-size:11px;color:#9bb0c8;margin-bottom:18px}
+    .table-wrap{width:100%;overflow-x:auto}
+    table{width:100%;border-collapse:collapse;min-width:710px}
+    th{text-align:left;color:#7fa3c5;font:9px "DM Mono",monospace;letter-spacing:.08em;text-transform:uppercase;padding:12px 10px;border-bottom:1px solid rgba(142,180,218,.2)}
+    td{padding:14px 10px;border-bottom:1px solid rgba(142,180,218,.1);color:#b5c6d9;font-size:10px;vertical-align:top}
+    td:first-child{color:#d9ecfb;font:10px "DM Mono",monospace;white-space:nowrap}
+    tr:last-child td{border-bottom:0}
+    .level{display:inline-flex;padding:4px 7px;border-radius:7px;font:9px "DM Mono",monospace}
+    .level.high{color:#ffb4bd;background:rgba(255,135,149,.11)}.level.medium{color:#ffd29c;background:rgba(255,189,115,.1)}.level.open{color:#a7d4ff;background:rgba(87,165,255,.1)}.level.confirm{color:#c7b9ff;background:rgba(169,139,255,.12)}
+    .stakeholders{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+    .person{padding:17px;border:1px solid var(--line);border-radius:16px;background:rgba(13,33,57,.7)}
+    .person-top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+    .avatar{width:35px;height:35px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(145deg,rgba(87,165,255,.26),rgba(75,224,220,.16));color:#d7f1ff;font:700 11px "Space Grotesk",sans-serif}
+    .person strong{display:block;font:700 12px "Space Grotesk",sans-serif}
+    .person small{display:block;color:#82a1c0;font:8px "DM Mono",monospace;text-transform:uppercase;letter-spacing:.07em;margin-top:3px}
+    .person p{margin:0;color:#9aafc6;font-size:10px;line-height:1.8}
+    .proposed-note{margin-top:14px;color:#849bb5;font-size:10px;font-style:italic}
+    .scope-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+    .scope-card{padding:24px;border:1px solid var(--line);border-radius:20px;background:rgba(13,33,57,.74)}
+    .scope-card.in{border-top:3px solid var(--green)}.scope-card.out{border-top:3px solid var(--orange)}
+    .scope-card h3{display:flex;align-items:center;gap:10px;font:700 17px "Space Grotesk",sans-serif;margin:0 0 16px}
+    .scope-card h3 span{font:10px "DM Mono",monospace;color:#91abc5}
+    .scope-list{list-style:none;margin:0;padding:0;display:grid;gap:11px}
+    .scope-list li{display:flex;align-items:flex-start;gap:10px;color:#a9bdd1;font-size:11px;line-height:1.7}
+    .scope-list li:before{content:"";width:7px;height:7px;border-radius:50%;margin-top:6px;flex:none;background:var(--green);box-shadow:0 0 0 4px rgba(126,227,178,.08)}
+    .scope-card.out .scope-list li:before{background:var(--orange);box-shadow:0 0 0 4px rgba(255,189,115,.08)}
+    .accept-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+    .accept-item{display:flex;gap:11px;align-items:flex-start;padding:15px;border:1px solid var(--line);border-radius:14px;background:rgba(13,33,57,.65);color:#b4c7dc;font-size:11px;line-height:1.7}
+    .check{width:18px;height:18px;display:grid;place-items:center;flex:none;border:1px solid rgba(126,227,178,.36);border-radius:6px;color:var(--green);font-size:11px}
+    .closing{position:relative;overflow:hidden;padding:36px;border:1px solid rgba(87,165,255,.24);border-radius:26px;background:radial-gradient(ellipse at 80% 10%,rgba(75,224,220,.14),transparent 34%),linear-gradient(120deg,#102b49,#0a1c32)}
+    .closing:after{content:"AH";position:absolute;right:26px;bottom:-50px;color:rgba(125,183,235,.06);font:700 190px "Space Grotesk",sans-serif;letter-spacing:-.1em}
+    .closing h2{position:relative;z-index:1;max-width:640px;font:700 clamp(27px,4vw,41px)/1.1 "Space Grotesk",sans-serif;letter-spacing:-.05em;margin:10px 0}
+    .closing p{position:relative;z-index:1;color:#a8bed4;font-size:12px;max-width:650px;line-height:1.9}
+    .closing-actions{position:relative;z-index:1;display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+    footer{padding:28px 0 38px;color:#7f97b2;font-size:10px}
+    .footer-inner{display:flex;align-items:center;justify-content:space-between;gap:18px;border-top:1px solid var(--line);padding-top:23px}
+    .footer-links{display:flex;gap:18px;flex-wrap:wrap}.footer-links a:hover{color:var(--cyan)}
+    .reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+    .reveal.visible{opacity:1;transform:none}
+    @keyframes blink{50%{opacity:.35}}
+    @keyframes signal{0%{transform:scale(.7);opacity:.65}100%{transform:scale(1.9);opacity:0}}
+    @keyframes dash{to{stroke-dashoffset:-70}}
+    @keyframes slowSpin{to{transform:rotate(360deg)}}
+    @keyframes floatUnit{to{transform:translateY(-8px)}}
+    @media(max-width:980px){.hero-grid{grid-template-columns:1fr;gap:34px}.hero-copy{max-width:760px}.scene-shell{max-width:780px;margin:0 auto}.scene-foot-card{right:6px}.roadmap{grid-template-columns:repeat(5,minmax(140px,1fr));overflow-x:auto;padding-bottom:10px}.deliverables{grid-template-columns:repeat(3,1fr)}}
+    @media(max-width:760px){.wrap{width:min(100% - 34px,620px)}.topbar{height:68px}.nav-links{display:none;position:absolute;top:68px;left:0;right:0;padding:13px 19px 18px;background:rgba(5,17,34,.97);border-bottom:1px solid var(--line);flex-direction:column;align-items:flex-start;gap:16px}.nav-links.open{display:flex}.menu-btn{display:grid}.hero{padding:45px 0 27px}.hero-grid{gap:29px}h1{font-size:clamp(43px,12vw,62px)}.metrics{grid-template-columns:repeat(2,1fr);gap:10px}.metric{padding:15px}.metric-value{font-size:29px}.section{padding:67px 0}.section-head{display:block}.section-head p{margin-top:12px}.overview-grid,.scenario-layout,.scope-grid{grid-template-columns:1fr}.workstreams{grid-template-columns:1fr}.roadmap{grid-template-columns:repeat(5,155px)}.deliverables{grid-template-columns:repeat(2,1fr)}.stakeholders{grid-template-columns:repeat(2,1fr)}.accept-grid{grid-template-columns:1fr}.closing{padding:25px}.footer-inner{align-items:flex-start;flex-direction:column}.scene-foot-card{display:none}.raid-panel{padding:16px}}
+    @media(max-width:420px){.brand{font-size:15px}.brand-mark{width:34px;height:34px}.nav-actions{gap:6px}.icon-btn,.menu-btn{width:35px;height:35px}.hero-actions .btn{width:100%}.scene-top{align-items:flex-start;flex-direction:column}.scene-bottom{font-size:8px}.deliverables{grid-template-columns:1fr 1fr}.stakeholders{grid-template-columns:1fr 1fr}.person{padding:13px}.person-top{gap:8px}.avatar{width:31px;height:31px}.sprint-strip{align-items:flex-start;flex-direction:column}.closing-actions .btn{width:100%}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.reveal{opacity:1;transform:none}}
+  </style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap nav">
+    <a class="brand" href="#top" aria-label="AeroHive home">
+      <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 3 8v8l9 5 9-5V8l-9-5Z" stroke="#72c3ff" stroke-width="1.5"/><path d="m7 9 5-3 5 3-5 3-5-3Z" stroke="#54dfdc" stroke-width="1.4"/><path d="M7 14.5 12 17l5-2.5M12 12v5" stroke="#a98bff" stroke-width="1.4" stroke-linecap="round"/></svg></span>
+      <span>AEROHIVE<small>Disaster response · project simulation</small></span>
+    </a>
+    <nav class="nav-links" id="navLinks" aria-label="Main navigation">
+      <a href="#overview">Overview</a><a href="#simulation">Simulation</a><a href="#roadmap">Roadmap</a><a href="#raid">RAID log</a><a href="#scope">Scope</a>
+    </nav>
+    <div class="nav-actions">
+      <a class="icon-btn" href="https://github.com/Dhananjith1/portfolio/tree/main/projects/aerohive" target="_blank" rel="noopener noreferrer" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 19c-4.3 1.3-4.3-2.1-6-2.5M15 21v-3.4a3 3 0 0 0-.8-2.2c2.7-.3 5.5-1.3 5.5-6A4.7 4.7 0 0 0 18.4 6a4.3 4.3 0 0 0-.1-3s-1-.3-3.3 1.2a11.4 11.4 0 0 0-6 0C6.7.7 5.7 3 5.7 3a4.3 4.3 0 0 0-.1 3 4.7 4.7 0 0 0-1.3 3.5c0 4.7 2.8 5.7 5.5 6a3 3 0 0 0-.8 2.2V21"/></svg></a>
+      <button class="menu-btn" id="menuBtn" aria-label="Open navigation" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    </div>
+  </div>
+</header>
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="live-dot"></span> PROJECT MANAGEMENT SIMULATION <span style="opacity:.5">/</span> 2027</div>
+          <h1>Coordinating a smarter response to <span class="gradient-text">disaster.</span></h1>
+          <p>AeroHive is a virtual planning exercise for a five-drone pilot concept supporting flood and earthquake response. It brings the project plan, parallel workstreams, simulation concept and risk controls into one clear project view.</p>
+          <div class="hero-actions">
+            <a class="btn primary" href="#simulation">Explore the simulation <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            <a class="btn" href="https://app.notion.com/p/3f08ec6bbe6f805badaadd1bbf535219" target="_blank" rel="noopener noreferrer">Open Notion charter ↗</a>
+          </div>
+          <div class="hero-foot"><span></span> Virtual concept only <span></span> No physical drone flights or live tracking</div>
+        </div>
+        <div class="scene-shell reveal" id="heroScene">
+          <div class="scene-top"><strong>01 / VIRTUAL RESPONSE ENVIRONMENT</strong><span class="sample-pill">SAMPLE VISUAL · NOT LIVE DATA</span></div>
+          <svg class="scene-svg" viewBox="0 0 760 520" role="img" aria-label="Concept illustration of five drone units around a virtual disaster-response zone and a ground-team coordination hub">
+            <defs>
+              <linearGradient id="water" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#164b70"/><stop offset="1" stop-color="#102b4c"/></linearGradient>
+              <linearGradient id="land" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#24516d"/><stop offset="1" stop-color="#1b3655"/></linearGradient>
+              <linearGradient id="hub" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#55d8d4"/><stop offset="1" stop-color="#4f93ef"/></linearGradient>
+              <radialGradient id="glow"><stop stop-color="#4dded9" stop-opacity=".3"/><stop offset="1" stop-color="#4dded9" stop-opacity="0"/></radialGradient>
+              <pattern id="grid" width="34" height="34" patternUnits="userSpaceOnUse"><path d="M34 0H0V34" fill="none" stroke="#8ab9d8" stroke-opacity=".12"/></pattern>
+              <filter id="soft"><feGaussianBlur stdDeviation="16"/></filter>
+              <g id="droneShape" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M-19 -10 -8 -3M19 -10 8 -3M-19 10 -8 3M19 10 8 3" stroke="#d4efff" stroke-width="3"/>
+                <path d="M-24 -13h10M14 -13h10M-24 13h10M14 13h10" stroke="#7bc4ff" stroke-width="3"/>
+                <rect x="-9" y="-6" width="18" height="12" rx="5" fill="#dff7ff" stroke="#7bc4ff" stroke-width="1.5"/>
+                <circle cx="0" cy="0" r="2" fill="#43dbd4" stroke="none"/>
+              </g>
+            </defs>
+            <rect width="760" height="520" rx="18" fill="#0a1a2e"/>
+            <rect width="760" height="520" rx="18" fill="url(#grid)"/>
+            <circle cx="387" cy="252" r="210" fill="url(#glow)" filter="url(#soft)"/>
+            <path d="M-30 370C70 305 105 348 178 298s115-42 169-3 106 43 163-5 109-43 175-12 83 15 110-9v252H-30Z" fill="url(#water)" opacity=".72"/>
+            <path d="M-10 130C76 90 112 126 176 96s92-14 142 18 107 23 155-7 97-30 147 1 95 16 150-13" fill="none" stroke="#62bdc9" stroke-opacity=".32" stroke-width="2" stroke-dasharray="7 9"/>
+            <path d="M-10 185C84 144 123 183 184 152s104-12 149 18 100 28 151 1 109-22 155 8 92 18 130-2" fill="none" stroke="#78c9da" stroke-opacity=".18" stroke-width="2"/>
+            <path d="M89 322c22-48 66-68 116-54s59 54 109 51 55-39 109-39 74 40 114 37 63-40 105-36" fill="none" stroke="#8de8df" stroke-opacity=".55" stroke-width="2" stroke-dasharray="3 11" class="signal-line"/>
+            <path d="M120 105 210 74 269 111 248 177 162 195 99 155Z" fill="url(#land)" stroke="#79bbd8" stroke-opacity=".25"/>
+            <path d="m456 95 95-17 72 57-23 74-85 11-63-45Z" fill="url(#land)" stroke="#79bbd8" stroke-opacity=".25"/>
+            <path d="m481 326 94-22 70 52-26 73-90 16-63-56Z" fill="url(#land)" stroke="#79bbd8" stroke-opacity=".25"/>
+            <path d="m116 338 85-23 65 49-22 69-77 16-65-52Z" fill="url(#land)" stroke="#79bbd8" stroke-opacity=".25"/>
+            <g fill="#c0d8e8" opacity=".18"><rect x="142" y="122" width="22" height="16" rx="2"/><rect x="174" y="143" width="25" height="19" rx="2"/><rect x="492" y="118" width="26" height="18" rx="2"/><rect x="535" y="146" width="22" height="15" rx="2"/><rect x="521" y="357" width="26" height="20" rx="2"/><rect x="163" y="360" width="28" height="18" rx="2"/></g>
+            <g fill="none" stroke="#7fc6e9" stroke-opacity=".55" stroke-width="1.3" stroke-dasharray="5 8">
+              <path d="M196 130Q270 118 379 246"/>
+              <path d="M514 141Q457 170 379 246"/>
+              <path d="M544 371Q451 343 379 246"/>
+              <path d="M177 369Q281 337 379 246"/>
+              <path d="M377 67Q377 145 379 246"/>
+            </g>
+            <g class="signal-ring"><circle cx="379" cy="246" r="55" fill="none" stroke="#55dfd7" stroke-opacity=".55" stroke-width="1.5"/></g>
+            <g class="signal-ring delay-1"><circle cx="379" cy="246" r="82" fill="none" stroke="#55dfd7" stroke-opacity=".38" stroke-width="1.2"/></g>
+            <g class="signal-ring delay-2"><circle cx="379" cy="246" r="108" fill="none" stroke="#55dfd7" stroke-opacity=".2" stroke-width="1.1"/></g>
+            <g transform="translate(379 246)">
+              <rect x="-43" y="-36" width="86" height="72" rx="19" fill="#0c2943" stroke="#58dcd4" stroke-width="1.5"/>
+              <path d="M-25 -7h50M-25 7h32" stroke="#7edfdc" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+              <path d="M-12 -19 0 -26 12 -19v11L0 0l-12-8Z" fill="url(#hub)"/>
+              <circle cx="23" cy="22" r="4" fill="#8df0be"/>
+            </g>
+            <g class="unit" transform="translate(196 130)"><circle class="signal-ring delay-1" r="19" fill="none" stroke="#70c6ff" stroke-width="1.5"/><g class="unit-core"><use href="#droneShape"/></g></g>
+            <g class="unit" transform="translate(514 141)"><circle class="signal-ring delay-2" r="19" fill="none" stroke="#70c6ff" stroke-width="1.5"/><g class="unit-core"><use href="#droneShape"/></g></g>
+            <g class="unit" transform="translate(544 371)"><circle class="signal-ring" r="19" fill="none" stroke="#70c6ff" stroke-width="1.5"/><g class="unit-core"><use href="#droneShape"/></g></g>
+            <g class="unit" transform="translate(177 369)"><circle class="signal-ring delay-1" r="19" fill="none" stroke="#70c6ff" stroke-width="1.5"/><g class="unit-core"><use href="#droneShape"/></g></g>
+            <g class="unit" transform="translate(379 67)"><circle class="signal-ring delay-2" r="19" fill="none" stroke="#70c6ff" stroke-width="1.5"/><g class="unit-core"><use href="#droneShape"/></g></g>
+            <g font-family="DM Mono,monospace" font-size="10" letter-spacing="1.1" fill="#cbeaff">
+              <text x="148" y="99">UNIT 01</text><text x="529" y="108">UNIT 02</text><text x="562" y="403">UNIT 03</text><text x="116" y="403">UNIT 04</text><text x="400" y="47">UNIT 05</text>
+              <text x="379" y="303" text-anchor="middle" fill="#70e2dc">GROUND TEAM HUB</text>
+              <text x="40" y="478" fill="#91abc4">VIRTUAL SCENARIO ZONE</text><text x="720" y="478" text-anchor="end" fill="#91abc4">SAMPLE VIEW / 01</text>
+            </g>
+            <g class="play-orb"><circle cx="698" cy="48" r="6" fill="#7ee3b2"/><circle cx="698" cy="48" r="12" fill="none" stroke="#7ee3b2" stroke-opacity=".5"/></g>
+          </svg>
+          <div class="scene-bottom"><span>05 concept units · abstract visual</span><b>Simulation-only environment</b></div>
+          <div class="scene-foot-card"><small>PROJECT GUARDRAIL</small><strong>No live telemetry or flight control</strong></div>
+        </div>
+      </div>
+      <div class="metrics reveal">
+        <div class="metric" style="--glow:rgba(87,165,255,.17)"><div class="metric-value">05</div><span class="metric-label">Pilot concept drones</span></div>
+        <div class="metric" style="--glow:rgba(75,224,220,.15)"><div class="metric-value">04</div><span class="metric-label">Two-week sprints</span></div>
+        <div class="metric" style="--glow:rgba(169,139,255,.18)"><div class="metric-value">90</div><span class="metric-label">Planned story points</span></div>
+        <div class="metric" style="--glow:rgba(255,189,115,.14)"><div class="metric-value">08</div><span class="metric-label">Weeks · planned window</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="wrap">
+      <div class="section-head reveal"><div><div class="eyebrow-num">01 / PROJECT OVERVIEW</div><h2>One concept. Three connected workstreams.</h2></div><p>A structured planning model that keeps the virtual demonstration, team responsibilities and project controls connected from the start.</p></div>
+      <div class="overview-grid">
+        <div class="panel overview-main reveal">
+          <div class="eyebrow">THE PROJECT IDEA</div>
+          <h3>Explore how a small drone-fleet concept could support disaster-response planning.</h3>
+          <p>AeroHive uses floods and earthquakes as sample disaster scenarios. The exercise is to plan a five-drone pilot, review the main requirements and prepare a virtual 3D demonstration. Software and hardware responsibilities are planned in parallel, while the project coordinator tracks progress, decisions and risks.</p>
+          <div class="mini-tags"><span class="tag">Flood scenario</span><span class="tag">Earthquake scenario</span><span class="tag">Virtual 3D simulator</span><span class="tag">Sample test data</span></div>
+        </div>
+        <div class="overview-side">
+          <article class="info-tile reveal"><div class="tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3 3 8v8l9 5 9-5V8l-9-5Z"/><path d="m7 9 5-3 5 3-5 3-5-3Z"/></svg></div><div><h3>Five-drone pilot plan</h3><p>A defined five-unit planning model. A future 50-drone fleet is outside this project.</p></div></article>
+          <article class="info-tile reveal"><div class="tile-icon cyan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h4M7 16h10"/></svg></div><div><h3>Planning and records</h3><p>ClickUp holds the four-sprint roadmap; Notion holds the charter and project RAID log.</p></div></article>
+          <article class="info-tile reveal"><div class="tile-icon violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3 4 6v6c0 5 3.5 7.5 8 9 4.5-1.5 8-4 8-9V6l-8-3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg></div><div><h3>Safety and scope control</h3><p>All planned tests remain virtual. Any future physical activity would need separate approval.</p></div></article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section alt" id="simulation">
+    <div class="wrap">
+      <div class="section-head reveal"><div><div class="eyebrow-num">02 / VIRTUAL SCENARIO PREVIEW</div><h2>See the idea, not a live aircraft feed.</h2></div><p>This interactive preview switches between two sample disaster contexts. It is a visual explanation of the planning concept, not a drone-control or monitoring system.</p></div>
+      <div class="scenario-layout">
+        <div class="panel scenario-panel reveal">
+          <div class="eyebrow">SCENARIO SELECTOR</div>
+          <div class="scenario-switch" role="group" aria-label="Choose a sample scenario">
+            <button class="scenario-btn" data-scenario="flood" aria-pressed="true">Flood response</button>
+            <button class="scenario-btn" data-scenario="quake" aria-pressed="false">Earthquake response</button>
+          </div>
+          <div class="eyebrow-num" id="scenarioCode">SCENARIO 01 / FLOOD</div>
+          <h3 id="scenarioTitle">Flood response planning</h3>
+          <p id="scenarioText">A sample virtual scenario to review how search and detection tests, communication needs and ground-team information sharing could be planned during a flood-response exercise.</p>
+          <div class="scenario-note" id="scenarioNote">Planning focus: sample search and detection tests, a ground-team information handoff plan, and a record of the test limits.</div>
+          <div style="margin-top:20px"><button class="btn primary" id="previewBtn" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg> Play visual preview</button></div>
+        </div>
+        <div class="panel simulation-stage reveal" id="simulationStage">
+          <div class="stage-grid"></div>
+          <div class="stage-visual">
+            <div class="stage-orbit"></div>
+            <div class="stage-core"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M32 9 13 20v24l19 11 19-11V20L32 9Z" stroke="#7ee8dc" stroke-width="2"/><path d="m20 25 12-7 12 7-12 7-12-7Z" fill="#5baaff" fill-opacity=".45" stroke="#89d7ff" stroke-width="1.5"/><path d="M20 39 32 46l12-7M32 32v14" stroke="#8de8dc" stroke-width="1.7" stroke-linecap="round"/></svg></div>
+            <span class="stage-node n1">01</span><span class="stage-node n2">02</span><span class="stage-node n3">03</span><span class="stage-node n4">04</span><span class="stage-node n5">05</span>
+            <div class="stage-caption">Five-unit pilot concept · abstract view</div>
+          </div>
+          <div class="stage-status"><span><i class="status-dot"></i><span id="previewStatus">Preview ready · sample view</span></span><strong id="previewClock">VISUAL ONLY</strong></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="workstreams">
+    <div class="wrap">
+      <div class="section-head reveal"><div><div class="eyebrow-num">03 / DELIVERY MODEL</div><h2>Three teams. One shared plan.</h2></div><p>Separate responsibilities make it easier to coordinate software and hardware planning while the simulator and integration work is prepared.</p></div>
+      <div class="workstreams">
+        <article class="work-card reveal"><div class="work-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/></svg></div><h3>Software & Vision</h3><p>Review software and detection requirements, prepare the test needs and confirm technical inputs with the wider team.</p><span class="work-owner">LEAD · LAHIRU</span></article>
+        <article class="work-card reveal"><div class="work-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 7h16M7 4v6m10-6v6M5 13h14v7H5z"/><path d="M9 16h6"/></svg></div><h3>Simulation & Integration</h3><p>Coordinate the virtual simulator, review integration needs and confirm simulator availability for planned tests.</p><span class="work-owner">LEAD · KASUN</span></article>
+        <article class="work-card reveal"><div class="work-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 8h16v11H4zM8 8V5h8v3M8 12h8M8 16h5"/></svg></div><h3>Hardware Requirements</h3><p>Review and document the hardware needs and dependencies for the proposed five-drone pilot concept.</p><span class="work-owner">LEAD · CHAMIKA</span></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section alt" id="roadmap">
+    <div class="wrap">
+      <div class="section-head reveal"><div><div class="eyebrow-num">04 / EIGHT-WEEK ROADMAP</div><h2>From project start to final review.</h2></div><p>The milestone schedule follows the Notion charter. No calendar start date is assumed; timing is shown by project week.</p></div>
+      <div class="roadmap reveal">
+        <article class="milestone"><div class="milestone-dot">01</div><small>Week 01</small><h3>Project start</h3><p>Confirm project scope, key requirements and team responsibilities.</p></article>
+        <article class="milestone"><div class="milestone-dot">02</div><small>Weeks 02–03</small><h3>Software & detection plan</h3><p>Prepare software requirements and sample test requirements.</p></article>
+        <article class="milestone"><div class="milestone-dot">03</div><small>Weeks 04–05</small><h3>Simulation & communication</h3><p>Prepare the virtual simulator and review communication needs.</p></article>
+        <article class="milestone"><div class="milestone-dot">04</div><small>Weeks 06–07</small><h3>Demo preparation</h3><p>Prepare the virtual disaster scenario and demonstration.</p></article>
+        <article class="milestone"><div class="milestone-dot">05</div><small>Week 08</small><h3>Final review</h3><p>Review the test records, project decisions and final documents.</p></article>
+      </div>
+      <div class="sprint-strip reveal"><div><strong>Agile delivery structure</strong><br><span>Four two-week sprints across the eight-week planning window.</span></div><div><strong>90 planned story points</strong><br><span>Tracked in ClickUp · planning estimate, not completed output.</span></div></div>
+    </div>
+  </section>
+
+  <section class="section" id="deliverables">
+    <div class="wrap">
+      <div class="section-head reveal"><div><div class="eyebrow-num">05 / PROJECT OUTPUTS</div><h2>What the project is planned to produce.</h2></div><p>These are the agreed planning and documentation deliverables—not claims of a deployed rescue product.</p></div>
+      <div class="deliverables">
+        <div class="deliverable reveal"><i>01 / PLAN</i><strong>Five-drone pilot plan</strong></div>
+        <div class="deliverable reveal"><i>02 / SIMULATION</i><strong>Virtual simulation plan</strong></div>
+        <div class="deliverable reveal"><i>03 / SOFTWARE</i><strong>Software requirements document</strong></div>
+        <div class="deliverable reveal"><i>04 / HARDWARE</i><strong>Hardware requirements document</strong></div>
+        <div class="deliverable reveal"><i>05 / COMMS</i><strong>Communication test plan</strong></div>
+        <div class="deliverable reveal"><i>06 / SCENARIO</i><strong>Mock disaster scenario</strong></div>
+        <div class="deliverable reveal"><i>07 / DELIVERY</i><strong>ClickUp project board</strong></div>
+        <div class="deliverable reveal"><i>08 / RECORDS</i><strong>Notion project documents</strong></div>
+        <div class="deliverable reveal"><i>09 / TESTING</i><strong>Test report</strong></div>
+        <div class="deliverable reveal"><i>10 / CLOSURE</i><strong>Final review report</strong></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section alt" id="raid">
+    <div class="wrap">
+      <div class="section-head reveal"><div><div class="eyebrow-num">06 / PROJECT GOVERNANCE</div><h2>The RAID log, in one place.</h2></div><p>Risk, assumption, issue and dependency records below match the AeroHive Notion RAID Log. The R section is the working risk register.</p></div>
+      <div class="raid-tabs reveal" role="tablist" aria-label="RAID categories">
+        <button class="raid-tab" data-raid="risks" role="tab" aria-selected="true">R · Risks</button>
+        <button class="raid-tab" data-raid="assumptions" role="tab" aria-selected="false">A · Assumptions</button>
+        <button class="raid-tab" data-raid="issues" role="tab" aria-selected="false">I · Issues</button>
+        <button class="raid-tab" data-raid="dependencies" role="tab" aria-selected="false">D · Dependencies</button>
+      </div>
+      <div class="raid-panel reveal" id="raidPanel" role="tabpanel" aria-live="polite">
+        <h3 id="raidTitle">R — Risks</h3>
+        <p id="raidIntro">Initial risk estimates. Each owner follows up on the response action and updates the status when it changes.</p>
+        <div class="table-wrap" id="raidTable"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="team">
+    <div class="wrap">
+      <div class="section-head reveal"><div><div class="eyebrow-num">07 / STAKEHOLDERS</div><h2>Clear roles, shared accountability.</h2></div><p>The charter lists these as proposed stakeholder roles for this simulated project.</p></div>
+      <div class="stakeholders">
+        <article class="person reveal"><div class="person-top"><div class="avatar">SW</div><div><strong>Swarnahansa</strong><small>Project coordination</small></div></div><p>Prepare documents, track tasks, coordinate teams and report progress.</p></article>
+        <article class="person reveal"><div class="person-top"><div class="avatar">LA</div><div><strong>Lahiru</strong><small>Software & Vision Lead</small></div></div><p>Review software and detection requirements.</p></article>
+        <article class="person reveal"><div class="person-top"><div class="avatar">CH</div><div><strong>Chamika</strong><small>Hardware Requirements Lead</small></div></div><p>Review hardware needs and dependencies.</p></article>
+        <article class="person reveal"><div class="person-top"><div class="avatar">KA</div><div><strong>Kasun</strong><small>Simulation & Integration Lead</small></div></div><p>Coordinate simulator and system integration work.</p></article>
+        <article class="person reveal"><div class="person-top"><div class="avatar">JA</div><div><strong>Jayassinghe</strong><small>Emergency Response Representative</small></div></div><p>Review ground-team requirements.</p></article>
+        <article class="person reveal"><div class="person-top"><div class="avatar">AP</div><div><strong>Apsara</strong><small>Project Sponsor</small></div></div><p>Review project scope and final work.</p></article>
+        <article class="person reveal"><div class="person-top"><div class="avatar">PR</div><div><strong>Prabhani</strong><small>QA / Test Lead</small></div></div><p>Prepare tests and record results.</p></article>
+      </div>
+      <p class="proposed-note">Role assignments are proposed for the simulation and should be confirmed with the project team.</p>
+    </div>
+  </section>
+
+  <section class="section alt" id="scope">
+    <div class="wrap">
+      <div class="section-head reveal"><div><div class="eyebrow-num">08 / SCOPE & ACCEPTANCE</div><h2>Keep the boundary clear.</h2></div><p>The Notion charter defines a virtual planning project. The interface does not represent an operational drone service.</p></div>
+      <div class="scope-grid">
+        <article class="scope-card in reveal"><h3>Included in the project <span>IN SCOPE</span></h3><ul class="scope-list"><li>Five-drone pilot planning.</li><li>Parallel software and hardware responsibilities.</li><li>Virtual 3D simulator and sample search/detection tests.</li><li>Ground-team information-sharing plan and communication review.</li><li>Virtual disaster demonstration, test records and risk tracking.</li></ul></article>
+        <article class="scope-card out reveal"><h3>Not part of the project <span>OUT OF SCOPE</span></h3><ul class="scope-list"><li>Real rescue operations or physical drone flights.</li><li>Live monitoring of people.</li><li>A future 50-drone fleet.</li><li>Claims of real-world detection results.</li><li>Real-world operation without separate approval.</li></ul></article>
+      </div>
+      <div style="margin:28px 0 15px" class="eyebrow-num reveal">CHARTER ACCEPTANCE CRITERIA</div>
+      <div class="accept-grid">
+        <div class="accept-item reveal"><span class="check">✓</span><span>The five-drone pilot plan is completed.</span></div>
+        <div class="accept-item reveal"><span class="check">✓</span><span>The future 50-drone fleet remains outside the pilot scope.</span></div>
+        <div class="accept-item reveal"><span class="check">✓</span><span>Software and hardware requirements are documented.</span></div>
+        <div class="accept-item reveal"><span class="check">✓</span><span>Virtual search and detection tests are prepared.</span></div>
+        <div class="accept-item reveal"><span class="check">✓</span><span>Communication test results are recorded.</span></div>
+        <div class="accept-item reveal"><span class="check">✓</span><span>The mock disaster scenario is completed in the simulator.</span></div>
+        <div class="accept-item reveal"><span class="check">✓</span><span>Test results and limitations are included in the final report.</span></div>
+      </div>
+      <div class="scenario-note reveal" style="margin-top:20px">Assumptions and constraints: planned tests use virtual simulation and sample data; technical targets are confirmed by the technical team; no budget or calendar start date is confirmed; future physical testing would need separate approval. Simulation results may differ from real conditions.</div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="closing reveal">
+        <div class="eyebrow">PROJECT DOCUMENTATION</div>
+        <h2>A project plan built around clarity, coordination and responsible scope.</h2>
+        <p>AeroHive is a project-management simulation. The five-drone pilot, eight-week schedule and 90 story points are planning assumptions. No physical aircraft, field trial, real emergency operation or measured detection result is claimed.</p>
+        <div class="closing-actions">
+          <a class="btn primary" href="https://app.notion.com/p/3f08ec6bbe6f805badaadd1bbf535219" target="_blank" rel="noopener noreferrer">Open Project Charter ↗</a>
+          <a class="btn" href="https://app.notion.com/p/4418ec6bbe6f816581f8c1e75ff1a816" target="_blank" rel="noopener noreferrer">Open RAID Log ↗</a>
+          <a class="btn" href="https://github.com/Dhananjith1/portfolio/blob/main/case-studies/aerohive.md" target="_blank" rel="noopener noreferrer">Read case-study notes ↗</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="wrap footer-inner"><span>© 2027 AeroHive · Project-management simulation</span><div class="footer-links"><a href="https://dhananjith1.github.io/portfolio/">Back to portfolio ↗</a><a href="https://github.com/Dhananjith1/portfolio/tree/main/projects/aerohive">Source on GitHub ↗</a></div></div>
+</footer>
+<script>
+(function(){
+  "use strict";
+  var scenarios={
+    flood:{code:"SCENARIO 01 / FLOOD",title:"Flood response planning",text:"A sample virtual scenario to review how search and detection tests, communication needs and ground-team information sharing could be planned during a flood-response exercise.",note:"Planning focus: sample search and detection tests, a ground-team information handoff plan, and a record of the test limits."},
+    quake:{code:"SCENARIO 02 / EARTHQUAKE",title:"Earthquake response planning",text:"A sample virtual scenario to review the project requirements and prepare a mock disaster demonstration for an earthquake-response context.",note:"Planning focus: review sample scenarios, technical requirements, test data and the communication needs of the ground team."}
+  };
+  var scenarioButtons=document.querySelectorAll("[data-scenario]");
+  scenarioButtons.forEach(function(button){
+    button.addEventListener("click",function(){
+      var item=scenarios[button.getAttribute("data-scenario")];
+      scenarioButtons.forEach(function(other){other.setAttribute("aria-pressed",String(other===button));});
+      document.getElementById("scenarioCode").textContent=item.code;
+      document.getElementById("scenarioTitle").textContent=item.title;
+      document.getElementById("scenarioText").textContent=item.text;
+      document.getElementById("scenarioNote").textContent=item.note;
+    });
+  });
+  var previewButton=document.getElementById("previewBtn");
+  var heroScene=document.getElementById("heroScene");
+  var stage=document.getElementById("simulationStage");
+  var previewTimer=null;
+  previewButton.addEventListener("click",function(){
+    var playing=stage.classList.contains("is-playing");
+    if(playing){
+      stage.classList.remove("is-playing");
+      heroScene.classList.remove("is-playing");
+      previewButton.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg> Play visual preview';
+      document.getElementById("previewStatus").textContent="Preview paused · sample view";
+      document.getElementById("previewClock").textContent="VISUAL ONLY";
+      if(previewTimer)window.clearTimeout(previewTimer);
+    }else{
+      stage.classList.add("is-playing");
+      heroScene.classList.add("is-playing");
+      previewButton.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h4v14H7zM14 5h4v14h-4z"/></svg> Pause visual preview';
+      document.getElementById("previewStatus").textContent="Playing a decorative sample sequence";
+      document.getElementById("previewClock").textContent="SAMPLE";
+      previewTimer=window.setTimeout(function(){
+        stage.classList.remove("is-playing");
+        heroScene.classList.remove("is-playing");
+        previewButton.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg> Replay visual preview';
+        document.getElementById("previewStatus").textContent="Preview ended · no live data";
+        document.getElementById("previewClock").textContent="VISUAL ONLY";
+      },9000);
+    }
+  });
+  var raidData={
+    risks:{title:"R — Risks",intro:"Initial risk estimates. Each owner follows up on the response action and updates the status when it changes.",headers:["ID","Risk","Probability","Impact","Owner","Response action","Status"],rows:[
+      ["AH-R01","Simulation results may differ from real conditions.","High","Medium","Kasun","Record test limits.","Open"],
+      ["AH-R02","Changes to requirements may delay the project.","Medium","Medium","Lahiru","Review changes with the team.","Open"],
+      ["AH-R03","Simulator issues may delay testing.","Medium","High","Kasun","Check simulator availability.","Open"],
+      ["AH-R04","Poor test data may affect detection results.","Medium","High","Prabhani","Review test data.","Open"]
+    ]},
+    assumptions:{title:"A — Assumptions",intro:"Assumptions to be confirmed with the named owners.",headers:["ID","Assumption","Owner","Status"],rows:[
+      ["AH-A01","All planned tests use virtual simulation.","Kasun","To Confirm"],
+      ["AH-A02","The pilot covers five drones only.","Apsara","To Confirm"],
+      ["AH-A03","No physical drone testing is included.","Apsara","To Confirm"]
+    ]},
+    issues:{title:"I — Issues",intro:"The Notion log records no issues at project start. Add new issues here when they occur.",headers:["Current position","Log note"],rows:[
+      ["No reported issues","No issues have been reported at project start. New issues should be added to the Notion log when they occur."]
+    ]},
+    dependencies:{title:"D — Dependencies",intro:"Dependencies to confirm before the relevant planning and test work proceeds.",headers:["ID","Dependency","Owner","Action","Status"],rows:[
+      ["AH-D01","Testing depends on the virtual simulator.","Kasun","Confirm simulator access.","Open"],
+      ["AH-D02","Software tests need requirements from the technical team.","Lahiru","Confirm requirements.","Open"],
+      ["AH-D03","The demo needs sample scenarios and test data.","Prabhani","Prepare test cases with the team.","Open"]
+    ]}
+  };
+  function cellClass(value){
+    if(value==="High")return "high";
+    if(value==="Medium")return "medium";
+    if(value==="Open")return "open";
+    if(value==="To Confirm")return "confirm";
+    return "";
+  }
+  function renderRaid(key){
+    var item=raidData[key];
+    document.getElementById("raidTitle").textContent=item.title;
+    document.getElementById("raidIntro").textContent=item.intro;
+    var html="<table><thead><tr>";
+    item.headers.forEach(function(header){html+="<th>"+header+"</th>";});
+    html+="</tr></thead><tbody>";
+    item.rows.forEach(function(row){
+      html+="<tr>";
+      row.forEach(function(value,index){
+        var cls=(index>0&&cellClass(value))?'<span class="level '+cellClass(value)+'">'+value+"</span>":value;
+        html+="<td>"+cls+"</td>";
+      });
+      html+="</tr>";
+    });
+    html+="</tbody></table>";
+    document.getElementById("raidTable").innerHTML=html;
+  }
+  document.querySelectorAll("[data-raid]").forEach(function(button){
+    button.addEventListener("click",function(){
+      document.querySelectorAll("[data-raid]").forEach(function(tab){tab.setAttribute("aria-selected",String(tab===button));});
+      renderRaid(button.getAttribute("data-raid"));
+    });
+  });
+  renderRaid("risks");
+  var menuButton=document.getElementById("menuBtn");
+  var navLinks=document.getElementById("navLinks");
+  menuButton.addEventListener("click",function(){
+    var open=navLinks.classList.toggle("open");
+    menuButton.setAttribute("aria-expanded",String(open));
+    menuButton.setAttribute("aria-label",open?"Close navigation":"Open navigation");
+  });
+  navLinks.querySelectorAll("a").forEach(function(link){link.addEventListener("click",function(){navLinks.classList.remove("open");menuButton.setAttribute("aria-expanded","false");});});
+  if("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+    var observer=new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){if(entry.isIntersecting){entry.target.classList.add("visible");observer.unobserve(entry.target);}});
+    },{threshold:.08});
+    document.querySelectorAll(".reveal").forEach(function(element){observer.observe(element);});
+  }else{
+    document.querySelectorAll(".reveal").forEach(function(element){element.classList.add("visible");});
+  }
+})();
+</script>
+</body>
+</html>
